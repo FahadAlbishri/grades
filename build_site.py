@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Regenerate index.html (student grade lookup) from the gradebook xlsx files.
+
+Usage:  python3 build_site.py            (reads sections.json next to this script)
+
+To add a section or course: add an entry to "sections" in sections.json pointing
+to its gradebook. The gradebook sheet must use the same column layout as
+51150/English2_51150_Grades.xlsx (header in row 4, students from row 5):
+  B training ID, C name, D registration status, F monthly 1, G monthly 2,
+  I..L QUIZ 1..4, M writing assignment, O participation (10 or "معلّق (N)").
+Optional per-section "items": [{"col": 0-based column, "name": "...", "max": 2.5}, ...]
+for courses whose quizzes differ from English 2 (default I..M, max 2, English 2 names).
+Optional per-section "participation_threshold" in sections.json (default 5, all sections since 2026-12-07) for the pending note.
+Optional columns found by header: "بونص" (shown separately, NOT added to the total) and "سبب البونص".
+
+Each student's record is encrypted with a key derived from their training ID,
+so the page source does not expose the roster; a record opens only with its ID.
+"""
+import base64, hashlib, json, os, re, sys
+
+import openpyxl
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ITERATIONS = 150_000
+INST_ITER = 600_000
+SALT = b"tvtc-grades-lookup-v1"
+
+
+def num(v):
+    if v is None or (isinstance(v, str) and v.strip() == ""):
+        return None  # blank is NOT zero
+    if isinstance(v, (int, float)):
+        return float(v)
+    try:
+        return float(str(v).strip())
+    except ValueError:
+        return None
+
+
+def fmt(x):
+    if x is None:
+        return None
+    return int(x) if float(x).is_integer() else round(x, 2)
+
+
+def participation(v):
+    if v is None or str(v).strip() == "":
+        return {"state": "blank"}
+    n = num(v)
+    if n is not None:
+        return {"state": "graded", "value": fmt(n)}
+    m = re.search(r"معل[ّ]?ق\s*\((\d+)\)", str(v))
+    if m:
+        return {"state": "pending", "count": int(m.group(1))}
+    return {"state": "blank"}
+
+
+INSTRUCTOR = []  # instructor-only rows (encrypted with the instructor password)
+SHOW_FINAL = False  # set from sections.json "show_final" in main()
+
+
+def read_section(cfg):
+    path = os.path.normpath(os.path.join(HERE, cfg["file"]))
+    ws = openpyxl.load_workbook(path, data_only=False)[cfg["sheet"]]
+    headers = [str(c.value or "").strip() for c in ws[4]]
+    bcol = next((i for i, h in enumerate(headers) if "بونص" in h and "سبب" not in h), None)
+    rcol = next((i for i, h in enumerate(headers) if "بونص" in h and "سبب" in h), None)
+    fcol = next((i for i, h in enumerate(headers) if "الاختبار النهائي" in h), None)
+    out = {}
+    for row in ws.iter_rows(min_row=5, values_only=True):
+        sid = row[1]
+        if sid is None or not str(sid).strip().isdigit():
+            continue
+        sid = str(sid).strip()
+        status = str(row[3] or "")
+        rec = {
+            "course": cfg["course"], "code": cfg["code"],
+            "section": cfg["section"], "term": cfg["term"],
+            "participationThreshold": cfg.get("participation_threshold", 5),
+            "name": str(row[2]).strip(),
+        }
+        if "حرمان" in status and "معاد" not in status:
+            rec["barred"] = True
+            INSTRUCTOR.append({"id": sid, "name": rec["name"], "section": cfg["section"],
+                               "course": cfg["course"], "status": status, "barred": True})
+            out[sid] = rec
+            continue
+        m1, m2 = num(row[5]), num(row[6])
+        approved = max(x for x in (m1, m2) if x is not None) * 2 if (m1 is not None or m2 is not None) else None
+        icfg = cfg.get("items")  # optional per-course list of {"col": 0-based index, "name", "max"}
+        cols = [it["col"] for it in icfg] if icfg else list(range(8, 13))  # default: QUIZ1-4 + writing
+        items = [num(row[c]) for c in cols]
+        sub = sum(x for x in items if x is not None) if any(x is not None for x in items) else None
+        part = participation(row[14])
+        bonus = num(row[bcol]) if bcol is not None and bcol < len(row) else None
+        reason = str(row[rcol]).strip() if rcol is not None and rcol < len(row) and row[rcol] else ""
+        reason = re.sub(r"\s*\(\d{4}-\d{2}-\d{2}\)\s*$", "", reason)  # drop log date
+        if bonus == 0:
+            bonus = None
+        total = sum(x for x in (approved, sub, part.get("value")) if x is not None)
+        rec.update({
+            "m1": fmt(m1), "m2": fmt(m2), "approved": fmt(approved),
+            "items": [fmt(x) for x in items], "itemsTotal": fmt(sub),
+            "itemNames": [it["name"] for it in icfg] if icfg else None,
+            "itemMax": [it.get("max", 2) for it in icfg] if icfg else None,
+            "participation": part, "total": fmt(total),
+            "bonus": fmt(bonus), "bonusReason": reason if bonus is not None else "",
+            "totalComplete": approved is not None and sub is not None
+                             and None not in items and part["state"] == "graded",
+        })
+        # Final exam grade: read always, but only written to the record (hence to the page)
+        # when sections.json has "show_final": true (hidden until Fahad says to reveal).
+        fin = num(row[fcol]) if fcol is not None and fcol < len(row) else None
+        if SHOW_FINAL and fin is not None:
+            rec["final"] = fmt(fin)
+        INSTRUCTOR.append({
+            "id": sid, "name": rec["name"], "section": cfg["section"], "course": cfg["course"],
+            "status": status, "barred": False,
+            "m1": rec["m1"], "m2": rec["m2"], "approved": rec["approved"],
+            "items": rec["items"], "itemNames": rec["itemNames"], "itemMax": rec["itemMax"],
+            "itemsTotal": rec["itemsTotal"], "part": part.get("value"),
+            "work": rec["total"], "final": fmt(fin), "bonus": rec["bonus"],
+            "bonusReason": rec["bonusReason"], "complete": rec["totalComplete"],
+        })
+        out[sid] = rec
+    return out
+
+
+def derive(sid):
+    k = hashlib.pbkdf2_hmac("sha256", sid.encode(), SALT, ITERATIONS, dklen=64)
+    return k[:32].hex(), k[32:]
+
+
+def main():
+    cfg = json.load(open(os.path.join(HERE, "sections.json"), encoding="utf-8"))
+    global SHOW_FINAL
+    SHOW_FINAL = bool(cfg.get("show_final", False))
+    students = {}
+    for sec in cfg["sections"]:
+        for sid, rec in read_section(sec).items():
+            students.setdefault(sid, []).append(rec)
+    records = {}
+    for sid, recs in students.items():
+        tag, key = derive(sid)
+        nonce = os.urandom(12)
+        ct = AESGCM(key).encrypt(nonce, json.dumps(recs, ensure_ascii=False).encode(), None)
+        records[tag] = base64.b64encode(nonce + ct).decode()
+    # Instructor view: password comes from the environment, never stored in files.
+    pw = os.environ.get("INSTRUCTOR_PW")
+    inst = None
+    if not pw:
+        raise SystemExit("INSTRUCTOR_PW is required (otherwise the instructor view is lost)")
+    if pw:
+        isalt = os.urandom(16)
+        ik = hashlib.pbkdf2_hmac("sha256", pw.encode(), isalt, INST_ITER, dklen=32)
+        n2 = os.urandom(12)
+        ict = AESGCM(ik).encrypt(n2, json.dumps(INSTRUCTOR, ensure_ascii=False).encode(), b"instructor-v1")
+        inst = {"salt": base64.b64encode(isalt).decode(), "iterations": INST_ITER,
+                "blob": base64.b64encode(n2 + ict).decode()}
+    payload = {
+        "instructorData": inst,
+        "title": cfg["site_title"], "instructor": cfg["instructor"],
+        "updated": cfg["updated"], "iterations": ITERATIONS,
+        "salt": SALT.decode(), "records": records,
+    }
+    tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
+    html = tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False))
+    open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(html)
+    print(f"index.html written: {len(records)} students, {len(cfg['sections'])} section(s)")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

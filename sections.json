@@ -1,0 +1,199 @@
+{
+  "site_title": "استعلام درجات المتدربين",
+  "instructor": "أ. فهد البشري",
+  "updated": "2026-12-29",
+  "sections": [
+    {
+      "file": "../51150/English2_51150_Grades.xlsx",
+      "sheet": "كشف الدرجات",
+      "course": "لغة إنجليزية (2)",
+      "code": "انجل 102",
+      "section": "51150",
+      "term": "الفصل الأول 1448 (144710)",
+      "participation_threshold": 5
+    },
+    {
+      "file": "../51155/English2_51155_Grades.xlsx",
+      "sheet": "كشف الدرجات",
+      "course": "لغة إنجليزية (2)",
+      "code": "انجل 102",
+      "section": "51155",
+      "term": "الفصل الأول 1448 (144710)",
+      "participation_threshold": 5
+    },
+    {
+      "file": "../51178/English2_51178_Grades.xlsx",
+      "sheet": "كشف الدرجات",
+      "course": "لغة إنجليزية (2)",
+      "code": "انجل 102",
+      "section": "51178",
+      "term": "الفصل الأول 1448 (144710)",
+      "participation_threshold": 5
+    },
+    {
+      "file": "../51180/English2_51180_Grades.xlsx",
+      "sheet": "كشف الدرجات",
+      "course": "لغة إنجليزية (2)",
+      "code": "انجل 102",
+      "section": "51180",
+      "term": "الفصل الأول 1448 (144710)",
+      "participation_threshold": 5
+    },
+    {
+      "file": "../51164/English4_51164_Grades.xlsx",
+      "sheet": "كشف الدرجات",
+      "course": "لغة إنجليزية (4)",
+      "code": "انجل 204",
+      "section": "51164",
+      "term": "الفصل الأول 1448 (144710)",
+      "participation_threshold": 5,
+      "items": [
+        {
+          "col": 8,
+          "name": "كويز 1",
+          "max": 2.5
+        },
+        {
+          "col": 9,
+          "name": "كويز 2",
+          "max": 2.5
+        },
+        {
+          "col": 10,
+          "name": "كويز 3",
+          "max": 2.5
+        },
+        {
+          "col": 12,
+          "name": "واجب الكتابة: السفر",
+          "max": 2.5
+        }
+      ]
+    },
+    {
+      "file": "../49279/English1_49279_Grades.xlsx",
+      "sheet": "كشف الدرجات",
+      "course": "لغة إنجليزية (1)",
+      "code": "انجل 101",
+      "section": "49279",
+      "term": "الفصل الأول 1448 (144710)",
+      "participation_threshold": 5,
+      "items": [
+        {
+          "col": 8,
+          "name": "كويز 1",
+          "max": 2.5
+        },
+        {
+          "col": 9,
+          "name": "كويز 2",
+          "max": 2.5
+        },
+        {
+          "col": 10,
+          "name": "كويز 3",
+          "max": 2.5
+        },
+        {
+          "col": 12,
+          "name": "واجب الكتابة: عرّف عن نفسك",
+          "max": 2.5
+        }
+      ]
+    },
+    {
+      "file": "../49288/English1_49288_Grades.xlsx",
+      "sheet": "كشف الدرجات",
+      "course": "لغة إنجليزية (1)",
+      "code": "انجل 101",
+      "section": "49288",
+      "term": "الفصل الأول 1448 (144710)",
+      "participation_threshold": 5,
+      "items": [
+        {
+          "col": 8,
+          "name": "كويز 1",
+          "max": 2.5
+        },
+        {
+          "col": 9,
+          "name": "كويز 2",
+          "max": 2.5
+        },
+        {
+          "col": 10,
+          "name": "كويز 3",
+          "max": 2.5
+        },
+        {
+          "col": 12,
+          "name": "واجب الكتابة: عرّف عن نفسك",
+          "max": 2.5
+        }
+      ]
+    },
+    {
+      "file": "../51170/English1_51170_Grades.xlsx",
+      "sheet": "كشف الدرجات",
+      "course": "لغة إنجليزية (1)",
+      "code": "انجل 101",
+      "section": "51170",
+      "term": "الفصل الأول 1448 (144710)",
+      "participation_threshold": 5,
+      "items": [
+        {
+          "col": 8,
+          "name": "كويز 1",
+          "max": 2.5
+        },
+        {
+          "col": 9,
+          "name": "كويز 2",
+          "max": 2.5
+        },
+        {
+          "col": 10,
+          "name": "كويز 3",
+          "max": 2.5
+        },
+        {
+          "col": 12,
+          "name": "واجب الكتابة: عرّف عن نفسك",
+          "max": 2.5
+        }
+      ]
+    },
+    {
+      "file": "../51168/English1_51168_Grades.xlsx",
+      "sheet": "كشف الدرجات",
+      "course": "لغة إنجليزية (1)",
+      "code": "انجل 101",
+      "section": "51168",
+      "term": "الفصل الأول 1448 (144710)",
+      "participation_threshold": 5,
+      "items": [
+        {
+          "col": 8,
+          "name": "كويز 1",
+          "max": 2.5
+        },
+        {
+          "col": 9,
+          "name": "كويز 2",
+          "max": 2.5
+        },
+        {
+          "col": 10,
+          "name": "كويز 3",
+          "max": 2.5
+        },
+        {
+          "col": 12,
+          "name": "واجب الكتابة: عرّف عن نفسك",
+          "max": 2.5
+        }
+      ]
+    }
+  ],
+  "show_final": false
+}
