@@ -104,6 +104,19 @@
   .gl { display:inline-block; min-width:2.2em; text-align:center; padding:1px 7px; border-radius:6px; font-weight:800; font-size:.9rem; margin:2px 3px; }
   .gl.a { background:#1b5e20; color:#fff; } .gl.b { background:#8bc34a; color:#000; } .gl.c { background:#ffeb3b; color:#000; } .gl.d { background:#ff9800; color:#000; } .gl.f { background:#e53935; color:#fff; }
   .glegend { margin:10px 0 4px; font-size:.9rem; }
+  .dwho { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .dscore { text-align:center; border-radius:12px; padding:6px 12px; border:2px solid var(--line); min-width:96px; }
+  .dscore b { display:block; font-size:1.6rem; line-height:1.3; direction:ltr; font-variant-numeric: tabular-nums slashed-zero; }
+  .dscore b small { font-size:.9rem; font-weight:600; }
+  .dscore.g { background:#e3f4e4; border-color:#2e7d32; color:#1b5e20; } .dscore.r { background:var(--red-bg); border-color:var(--red); color:var(--red); } .dscore.w { background:var(--amber-bg); border-color:var(--amber); color:var(--amber); }
+  .dsec { border:1.5px solid var(--line); border-radius:12px; padding:4px 14px 8px; margin-top:16px; background:#fff; }
+  .dsec h3 { margin:8px 0 2px; padding-bottom:6px; font-size:1.1rem; color:var(--teal-dark); border-bottom:2px solid var(--teal); }
+  .dsec tr:last-child td { border-bottom:0; }
+  .dboxes { margin-top:20px; padding-top:16px; border-top:3px double var(--teal); display:grid; gap:10px; }
+  .dbox { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 16px; border-radius:10px; background:var(--teal-light); box-shadow: inset -4px 0 0 var(--teal); font-weight:700; color:var(--teal-dark); }
+  .dbox .pill { font-size:1.05rem; padding:2px 14px; }
+  .dbox b { font-size:1.15rem; direction:ltr; font-variant-numeric: tabular-nums slashed-zero; }
+  .dbox.g { background:#e3f4e4; box-shadow: inset -4px 0 0 #2e7d32; color:#1b5e20; } .dbox.y { background:#fff3b0; box-shadow: inset -4px 0 0 #c9a100; color:#3d2a00; } .dbox.r { background:var(--red-bg); box-shadow: inset -4px 0 0 var(--red); color:var(--red); } .dbox.w { background:var(--amber-bg); box-shadow: inset -4px 0 0 var(--amber); color:var(--amber); }
   .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:.85rem; font-weight:700; }
   .pill.g { background:#e3f4e4; color:#1b5e20; } .pill.r { background:var(--red-bg); color:var(--red); } .pill.w { background:var(--amber-bg); color:var(--amber); }
   .stats { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; font-weight:700; }
@@ -375,14 +388,26 @@ function openSection(rows0, secId, openId) {
   const detail = (r) => {
     const names = r.itemNames || ["كويز 1", "كويز 2", "كويز 3", "كويز 4", "واجب الكتابة"], mx = r.itemMax || r.items.map(() => 2);
     const tot = (r.final !== null && r.final !== undefined && r.work !== null) ? tot100(r) : null;
-    $("result").innerHTML = '<section class="card"><div class="who"><h2>' + esc(r.name) + '</h2><div class="meta">' + esc(r.course) + " · الشعبة " + esc(r.section) + " · " + r.id + '<br>' + esc(r.status) + '</div></div>'
-      + '<table><tr class="group"><td colspan="2">الاختبارات الشهرية</td></tr><tr><td>الشهري 1</td><td class="v">' + nv(r.m1) + ' / 20</td></tr><tr><td>الشهري 2</td><td class="v">' + nv(r.m2) + ' / 20</td></tr><tr class="sub"><td>الأعلى × 2</td><td class="v">' + nv(r.approved) + ' / 40</td></tr>'
-      + '<tr class="group"><td colspan="2">الكويزات والواجب</td></tr>' + r.items.map((v, i) => '<tr><td>' + esc(names[i]) + '</td><td class="v">' + nv(v) + ' / ' + mx[i] + '</td></tr>').join("")
-      + '<tr class="sub"><td>المجموع</td><td class="v">' + nv(r.itemsTotal) + ' / 10</td></tr>'
-      + '<tr class="group"><td colspan="2">المشاركة</td></tr><tr><td>المشاركة</td><td class="v">' + nv(r.part) + ' / 10</td></tr>'
-      + '<tr class="sub"><td>أعمال السنة</td><td class="v">' + nv(r.work) + ' / 60</td></tr>'
-      + '<tr class="sub"><td>الاختبار النهائي</td><td class="v">' + nv(r.final, "لم تُرصد") + ' / 40</td></tr>'
-      + '<tr class="sub"><td>المجموع النهائي</td><td class="v">' + nv(tot) + ' / 100</td></tr>' + (tot !== null ? '<tr class="sub"><td>التقدير</td><td class="v">' + gradeOf(tot, r.final) + (r.final < 10 ? ' <small>راسب بسبب النهائي</small>' : '') + '</td></tr>' : '') + '</table>'
+    const stt = finalState(r);
+    const cls = !tot && tot !== 0 ? "" : (stt[1] === "g" ? "g" : stt[1] === "r" ? "r" : "w");
+    const wcls = (r.work === null || r.work === undefined || !r.complete) ? "" : (r.work >= 50 ? "g" : r.work >= 40 ? "y" : "r");
+    const row = (n, v, m) => '<tr><td>' + esc(n) + '</td><td class="v">' + nv(v) + ' / ' + m + '</td></tr>';
+    const sec = (title, body, subLabel, subVal, subMax) => '<div class="dsec"><h3>' + title + '</h3><table>' + body
+      + (subLabel ? '<tr class="sub"><td>' + subLabel + '</td><td class="v">' + nv(subVal) + ' / ' + subMax + '</td></tr>' : '') + '</table></div>';
+    const bx = (label, val, c) => '<div class="dbox ' + (c || "") + '"><span>' + label + '</span><b>' + val + '</b></div>';
+    $("result").innerHTML = '<section class="card"><div class="who dwho"><div><h2>' + esc(r.name) + '</h2><div class="meta">' + esc(r.course) + " · الشعبة " + esc(r.section) + " · " + r.id + '<br>' + esc(r.status) + '</div></div>'
+      + (tot !== null ? '<div class="dscore ' + cls + '"><b>' + tot + '<small>/100</small></b>' + gradeOf(tot, r.final) + '</div>' : '') + '</div>'
+      + sec("الاختبارات الشهرية", row("الشهري 1", r.m1, 20) + row("الشهري 2", r.m2, 20), "الأعلى × 2", r.approved, 40)
+      + sec("الواجبات والكويزات والمشاركة", r.items.map((v, i) => row(names[i], v, mx[i])).join("") + row("المشاركة", r.part, 10),
+            "المجموع", (r.itemsTotal === null || r.itemsTotal === undefined) && (r.part === null || r.part === undefined) ? null : Math.round(((r.itemsTotal || 0) + (r.part || 0)) * 100) / 100, 20)
+      + sec("الاختبار النهائي", row("الاختبار النهائي", r.final, 40))
+      + '<div class="dboxes">'
+      + bx("مجموع أعمال السنة", nv(r.work) + " / 60", wcls)
+      + bx("الاختبار النهائي", nv(r.final, "لم تُرصد") + " / 40")
+      + bx("المجموع النهائي", nv(tot) + " / 100", cls)
+      + bx("التقدير", tot !== null ? gradeOf(tot, r.final) + (r.final < 10 ? ' <small>راسب بسبب النهائي</small>' : '') : '<span class="wait">—</span>')
+      + bx("النتيجة", '<span class="pill ' + stt[1] + '">' + (stt[0] === "ناجح" || stt[0] === "راسب" ? stt[0] : stt[0]) + '</span>', stt[1] === "g" ? "g" : stt[1] === "r" ? "r" : "")
+      + '</div>'
       + (r.bonus ? '<div class="bonus"><div><b>بونص: ' + r.bonus + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">غير مشمول في المجموع</small></div></div>' : '')
       + '</section><p class="again"><button type="button" id="iback">→ عودة</button></p>';
     $("iback").addEventListener("click", () => history.back());
