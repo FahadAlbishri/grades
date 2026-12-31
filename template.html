@@ -309,12 +309,12 @@ function gtxt(t, fin, p) { return gradeOf(t, fin, p).replace(/<[^>]+>/g, ''); }
 function baBlock(r) {
   if (r.workOrig === null || r.workOrig === undefined) return "";
   const ot = origTot(r), hasF = r.final !== null && r.final !== undefined && r.work !== null && r.work !== undefined, nt = hasF ? tot100(r) : null;
-  const so = ot !== null ? finalState({ work: r.workOrig, final: r.finalRaw, bonusFinal: 0, passAt50: r.passAt50, complete: true }) : null, sn = hasF ? finalState(r) : null;
+  const so = ot !== null ? finalState({ work: r.workOrig, final: r.finalRaw, bonusFinal: 0, passAt50: false, complete: true }) : null, sn = hasF ? finalState(r) : null;
   const card = (cap, v, g, st, cls) => '<div class="bac ' + cls + '"><span>' + cap + '</span><b>' + (v === null ? "—" : v) + '<small>/100</small></b><div>' + g + (st ? ' <span class="pill ' + st[1] + '">' + st[0] + '</span>' : '') + '</div></div>';
-  return '<div class="ba">' + card("المجموع قبل الزيادات", ot, ot !== null ? gradeOf(ot, r.finalRaw, r.passAt50) : "", so, "bo") + '<div class="baa">←</div>' + card("المجموع بعد الزيادات", nt, nt !== null ? gradeOf(nt, r.final, r.passAt50) : "", sn, "bn") + '</div>';
+  return '<div class="ba">' + card("المجموع قبل الزيادات", ot, ot !== null ? gradeOf(ot, r.finalRaw, false) : "", so, "bo") + '<div class="baa">←</div>' + card("المجموع بعد الزيادات", nt, nt !== null ? gradeOf(nt, r.final, r.passAt50) : "", sn, "bn") + '</div>';
 }
 function origLine(r) { if (r.workOrig === null || r.workOrig === undefined) return ""; const ot = origTot(r); const hasF = r.final !== null && r.final !== undefined && r.work !== null && r.work !== undefined; const nt = hasF ? tot100(r) : null;
-  const L = ot !== null ? ot + ' (' + gtxt(ot, r.finalRaw, r.passAt50) + ')' : 'أعمال ' + r.workOrig; const R = nt !== null ? nt + ' (' + gtxt(nt, r.final, r.passAt50) + ')' : 'أعمال ' + r.work;
+  const L = ot !== null ? ot + ' (' + gtxt(ot, r.finalRaw, false) + ')' : 'أعمال ' + r.workOrig; const R = nt !== null ? nt + ' (' + gtxt(nt, r.final, r.passAt50) + ')' : 'أعمال ' + r.work;
   return 'قبل: ' + L + ' ← بعد: ' + R; }
 function ob(v) { return (v === null || v === undefined) ? "" : '<br><small class="orig">قبل: ' + v + '</small>'; }
 function nv(v, dash) { return (v === null || v === undefined) ? '<span class="wait">' + (dash || "—") + "</span>" : v; }
@@ -382,7 +382,7 @@ function openSection(rows0, secId, openId) {
       const st = finalState(r);
       if (r.barred) { h += '<tr><td></td><td>' + esc(r.name) + '</td><td class="n">' + r.id + '</td><td colspan="6" class="bad">محروم</td></tr>'; return; }
       const tot = (r.final !== null && r.final !== undefined && r.work !== null) ? tot100(r) : null;
-      h += '<tr class="cl' + ((r.adjW || r.adjX) ? ' lift' : (r.adjW2 || r.adjX2) ? ' lift2' : '') + '" data-id="' + r.id + '" data-s="' + esc(r.section) + '"><td><button type="button" class="xp" aria-expanded="false" title="إظهار التفاصيل">+</button></td><td>' + esc(r.name) + '</td><td class="n">' + r.id + '</td><td class="n"><b>' + nv(r.work) + '</b></td><td class="n"><b>' + nv(r.final, "لم تُرصد") + '</b></td><td class="n">' + (origTot(r) !== null ? '<b>' + origTot(r) + '</b> ' + gradeOf(origTot(r), r.finalRaw, r.passAt50) : '<span class="wait">—</span>') + '</td><td class="n"><b>' + nv(tot) + '</b> ' + gradeOf(tot, r.final, r.passAt50) + '</td><td class="n">' + (r.bonusIn === "cancelled" ? "ملغى" : r.bonus ? "+" + r.bonus : "") + '</td><td><span class="pill ' + st[1] + '">' + st[0] + '</span></td></tr>'
+      h += '<tr class="cl' + ((r.adjW || r.adjX) ? ' lift' : (r.adjW2 || r.adjX2) ? ' lift2' : '') + '" data-id="' + r.id + '" data-s="' + esc(r.section) + '"><td><button type="button" class="xp" aria-expanded="false" title="إظهار التفاصيل">+</button></td><td>' + esc(r.name) + '</td><td class="n">' + r.id + '</td><td class="n"><b>' + nv(r.work) + '</b></td><td class="n"><b>' + nv(r.final, "لم تُرصد") + '</b></td><td class="n">' + (origTot(r) !== null ? '<b>' + origTot(r) + '</b> ' + gradeOf(origTot(r), r.finalRaw, false) : '<span class="wait">—</span>') + '</td><td class="n"><b>' + nv(tot) + '</b> ' + gradeOf(tot, r.final, r.passAt50) + '</td><td class="n">' + (r.bonusIn === "cancelled" ? "ملغى" : r.bonus ? "+" + r.bonus : "") + '</td><td><span class="pill ' + st[1] + '">' + st[0] + '</span></td></tr>'
         + '<tr class="dt hidden"><td></td><td colspan="8"><b>شهري 1:</b> ' + nv(r.m1) + ' &nbsp;·&nbsp; <b>شهري 2:</b> ' + nv(r.m2) + ' &nbsp;·&nbsp; <b>الشهريين /40:</b> ' + nv(r.approved) + ' &nbsp;·&nbsp; <b>الكويزات /10:</b> ' + nv(r.itemsTotal) + ' &nbsp;·&nbsp; <b>المشاركة /10:</b> ' + nv(r.part) + '</td></tr>';
     });
     $("itab").innerHTML = h + "</table>";
