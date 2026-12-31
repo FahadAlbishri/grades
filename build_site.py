@@ -99,6 +99,13 @@ def read_section(cfg):
         if bonus == 0:
             bonus = None
         total = sum(x for x in (approved, sub, part.get("value")) if x is not None)
+        bonus_in = None; bonus_final = None
+        if cfg.get("bonus_included") and bonus:
+            # Fahad 2026-12-31: bonus counts; added to coursework (/60), or to the final if coursework is already full (60)
+            if total >= 60:
+                bonus_in = "final"; bonus_final = bonus
+            else:
+                bonus_in = "work"; total += bonus
         rec.update({
             "m1": fmt(m1), "m2": fmt(m2), "approved": fmt(approved),
             "items": [fmt(x) for x in items], "itemsTotal": fmt(sub),
@@ -106,6 +113,7 @@ def read_section(cfg):
             "itemMax": [it.get("max", 2) for it in icfg] if icfg else None,
             "participation": part, "total": fmt(total),
             "bonus": fmt(bonus), "bonusReason": reason if bonus is not None else "",
+            "bonusIn": bonus_in,
             "totalComplete": approved is not None and sub is not None
                              and None not in items and part["state"] == "graded",
         })
@@ -121,7 +129,7 @@ def read_section(cfg):
             "items": rec["items"], "itemNames": rec["itemNames"], "itemMax": rec["itemMax"],
             "itemsTotal": rec["itemsTotal"], "part": part.get("value"),
             "work": rec["total"], "final": fmt(fin), "bonus": rec["bonus"],
-            "bonusReason": rec["bonusReason"], "complete": rec["totalComplete"],
+            "bonusReason": rec["bonusReason"], "bonusIn": bonus_in, "bonusFinal": fmt(bonus_final), "complete": rec["totalComplete"],
         })
         out[sid] = rec
     return out

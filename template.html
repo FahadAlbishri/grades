@@ -212,7 +212,7 @@ function render(r) {
 
   if (r.bonus !== null && r.bonus !== undefined) {
     h += '<div class="bonus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>'
-      + '<div><b>بونص: ' + r.bonus + (r.bonus === 1 ? ' درجة' : r.bonus === 2 ? ' درجتان' : r.bonus <= 10 ? ' درجات' : ' درجة') + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">غير مشمول في المجموع حاليًا، ويُضاف لاحقًا</small></div></div>';
+      + '<div><b>بونص: ' + r.bonus + (r.bonus === 1 ? ' درجة' : r.bonus === 2 ? ' درجتان' : r.bonus <= 10 ? ' درجات' : ' درجة') + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">' + (r.bonusIn === "work" ? 'مُضاف إلى مجموع أعمال السنة' : r.bonusIn === "final" ? 'أعمال السنة كاملة، فيُضاف إلى الاختبار النهائي' : 'غير مشمول في المجموع حاليًا، ويُضاف لاحقًا') + '</small></div></div>';
   }
   const complete = r.approved !== null && r.approved !== undefined && r.participation.state === "graded"
     && r.items.every(v => v !== null && v !== undefined);
@@ -321,7 +321,7 @@ async function instLogin(pw) {
 }
 
 // المجموع النهائي: أي نصف درجة يُجبر لأعلى (قرار أ. فهد 2026-12-27)
-function tot100(r) { return Math.ceil(Math.round((r.work + r.final) * 100) / 100); }
+function tot100(r) { return Math.ceil(Math.round((r.work + r.final + (r.bonusFinal || 0)) * 100) / 100); }
 // التقدير الحرفي (للمدرب فقط؛ على المجموع المقرّب /100) — قرار أ. فهد 2026-12-27
 const GR = [[95,"A+","a"],[90,"A","a"],[85,"B+","b"],[80,"B","b"],[75,"C+","c"],[70,"C","c"],[65,"D+","d"],[60,"D","d"],[0,"F","f"]];
 function gradeOf(t, fin) { if (t === null || t === undefined) return ""; const g = (fin !== null && fin !== undefined && fin < 10) ? GR[GR.length-1] : GR.find(x => t >= x[0]); return '<span class="gl ' + g[2] + '">' + g[1] + '</span>'; }
@@ -408,7 +408,7 @@ function openSection(rows0, secId, openId) {
       + bx("التقدير", tot !== null ? gradeOf(tot, r.final) + (r.final < 10 ? ' <small>راسب بسبب النهائي</small>' : '') : '<span class="wait">—</span>')
       + bx("النتيجة", '<span class="pill ' + stt[1] + '">' + (stt[0] === "ناجح" || stt[0] === "راسب" ? stt[0] : stt[0]) + '</span>', stt[1] === "g" ? "g" : stt[1] === "r" ? "r" : "")
       + '</div>'
-      + (r.bonus ? '<div class="bonus"><div><b>بونص: ' + r.bonus + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">غير مشمول في المجموع</small></div></div>' : '')
+      + (r.bonus ? '<div class="bonus"><div><b>بونص: ' + r.bonus + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">' + (r.bonusIn === "work" ? 'مُضاف إلى أعمال السنة' : r.bonusIn === "final" ? 'مُضاف إلى النهائي (أعمال السنة كاملة)' : 'غير مشمول في المجموع') + '</small></div></div>' : '')
       + '</section><p class="again"><button type="button" id="iback">→ عودة</button></p>';
     $("iback").addEventListener("click", () => history.back());
     window.scrollTo(0, 0);

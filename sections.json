@@ -99,7 +99,8 @@
           "name": "واجب الكتابة: عرّف عن نفسك",
           "max": 2.5
         }
-      ]
+      ],
+      "bonus_included": true
     },
     {
       "file": "../49288/English1_49288_Grades.xlsx",
@@ -130,7 +131,8 @@
           "name": "واجب الكتابة: عرّف عن نفسك",
           "max": 2.5
         }
-      ]
+      ],
+      "bonus_included": true
     },
     {
       "file": "../51170/English1_51170_Grades.xlsx",
@@ -161,7 +163,8 @@
           "name": "واجب الكتابة: عرّف عن نفسك",
           "max": 2.5
         }
-      ]
+      ],
+      "bonus_included": true
     },
     {
       "file": "../51168/English1_51168_Grades.xlsx",
@@ -192,7 +195,8 @@
           "name": "واجب الكتابة: عرّف عن نفسك",
           "max": 2.5
         }
-      ]
+      ],
+      "bonus_included": true
     }
   ],
   "show_final": false
