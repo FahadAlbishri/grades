@@ -143,9 +143,10 @@ def read_section(cfg):
         fin_raw = fin
         if fin is not None and bonus_in != "cancelled":
             fin = fin + adjX
-        rec["showResults"] = SHOW_FINAL
+        show_res = SHOW_FINAL or bool(cfg.get("show_results"))  # per-section reveal (English 1, Fahad 2026-12-31)
+        rec["showResults"] = show_res
         rec["passAt50"] = bool(cfg.get("pass_at_50"))
-        if SHOW_FINAL and fin is not None:
+        if show_res and fin is not None:
             rec["final"] = fmt(fin)
             rec["bonusFinal"] = fmt(bonus_final)
         INSTRUCTOR.append({

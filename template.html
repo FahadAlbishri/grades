@@ -218,11 +218,11 @@ function render(r) {
     && r.items.every(v => v !== null && v !== undefined);
   const cls = !complete ? "" : r.total >= 50 ? " g" : r.total >= 40 ? " y" : " r";
   h += '<div class="total' + cls + '"><div>مجموع درجات أعمال السنة<small>'
-    + (complete ? "قبل الاختبار النهائي" : "لم تكتمل جميع الدرجات بعد")
+    + (!complete ? "لم تكتمل جميع الدرجات بعد" : r.showResults ? "" : "قبل الاختبار النهائي")
     + '</small></div><b class="en">' + r.total + " / 60</b></div>";
   if (r.showResults) {
     const hasF = r.final !== null && r.final !== undefined;
-    h += '<div class="total"><div>الاختبار النهائي</div><b class="en">' + (hasF ? r.final + " / 40" : "لم تُرصد بعد") + "</b></div>";
+    if (hasF) h += '<div class="total"><div>الاختبار النهائي</div><b class="en">' + r.final + " / 40</b></div>";
     if (hasF && complete) {
       const rr = { work: r.total, final: r.final, bonusFinal: r.bonusFinal, passAt50: r.passAt50, complete: true };
       const t100 = tot100(rr), st = finalState(rr);
