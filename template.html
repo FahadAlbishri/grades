@@ -126,6 +126,8 @@
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { #result.show { animation: none; } * { transition: none !important; } }
   @media (max-width: 380px) { body { font-size: 16px; } button { padding: 10px 16px; } }
+  #gs { width:100%; box-sizing:border-box; font:inherit; padding:10px 12px; border:1.5px solid #b9d3cf; border-radius:10px; margin-bottom:10px; }
+  .gres { list-style:none; margin:0 0 12px; padding:0; } .gres li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 10px; border-bottom:1px solid #e3eeec; cursor:pointer; } .gres li:hover { background:#f1faf8; } .gres small { color:#5b6f6c; display:block; }
   .sgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
   .sbox { display:flex; flex-direction:column; gap:4px; align-items:flex-start; text-align:right; background:var(--teal-light); color:var(--teal-dark); border:1px solid var(--teal); border-radius:12px; padding:14px; font:inherit; cursor:pointer; }
   .sbox b { font-size:1.3rem; } .sbox span, .sbox small { font-size:.9rem; font-weight:600; }
@@ -324,12 +326,25 @@ function showInstructor(rows, noPush) {
   window.scrollTo(0, 0);
   const secs = [];
   rows.forEach(r => { if (!secs.find(s => s.id === r.section)) secs.push({ id: r.section, course: r.course }); });
-  $("result").innerHTML = '<section class="card"><h2 style="margin:0 0 10px">الشعب</h2><div class="sgrid">'
+  $("result").innerHTML = '<section class="card"><input id="gs" placeholder="بحث بالاسم أو جزء منه أو الرقم التدريبي (كل الشعب)" autocomplete="off"><ul class="gres hidden" id="gres"></ul><h2 style="margin:0 0 10px">الشعب</h2><div class="sgrid">'
     + secs.map(s => { const l = rows.filter(r => r.section === s.id);
       return '<button type="button" class="sbox" data-s="' + esc(s.id) + '"><b>' + esc(s.id) + '</b><span>' + esc(s.course) + '</span><small>' + l.length + ' متدرب</small></button>'; }).join("")
     + '</div></section><p class="again"><button type="button" id="iout">→ عودة</button></p>';
   $("result").querySelectorAll(".sbox").forEach(b => b.addEventListener("click", () => { instGo({ iv: "sec", s: b.dataset.s }); openSection(rows, b.dataset.s); }));
   $("iout").addEventListener("click", () => history.back());
+  const normAr = s => String(s || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
+  $("gs").addEventListener("input", () => {
+    const toks = normAr($("gs").value).split(" ").filter(Boolean), ul = $("gres");
+    if (!toks.length) { ul.classList.add("hidden"); ul.innerHTML = ""; return; }
+    const hit = rows.filter(r => { const h = normAr(r.name) + " " + r.id; return toks.every(k => h.includes(k)); });
+    ul.classList.remove("hidden");
+    ul.innerHTML = hit.length ? hit.slice(0, 40).map(r => {
+      const st = finalState(r);
+      const tot = (r.final !== null && r.final !== undefined && r.work !== null && r.work !== undefined) ? tot100(r) : null;
+      return '<li data-id="' + r.id + '" data-s="' + esc(r.section) + '"><div><b>' + esc(r.name) + '</b><small>' + esc(r.section) + ' · ' + esc(r.course) + '</small></div><div>' + (r.barred ? '<span class="pill r">محروم</span>' : (tot !== null ? '<b>' + tot + '</b> ' + gradeOf(tot, r.final, r.passAt50) + ' ' : '<span class="wait">' + (r.work !== null && r.work !== undefined ? 'أعمال ' + r.work + '/60' : '—') + '</span> ') + '<span class="pill ' + st[1] + '">' + st[0] + '</span>') + '</div></li>';
+    }).join("") + (hit.length > 40 ? '<li><small>' + hit.length + ' نتيجة، أظهر أول 40 فقط. أضف حروفًا للتضييق.</small></li>' : '') : '<li><small>لا توجد نتيجة مطابقة</small></li>';
+    ul.querySelectorAll("li[data-id]").forEach(li => li.addEventListener("click", () => { instGo({ iv: "sec", s: li.dataset.s }); instGo({ iv: "det", s: li.dataset.s, id: li.dataset.id }); openSection(rows, li.dataset.s, li.dataset.id); }));
+  });
 }
 function openSection(rows0, secId, openId) {
   const rows = rows0.filter(r => r.section === secId);
@@ -388,8 +403,8 @@ function openSection(rows0, secId, openId) {
     window.scrollTo(0, 0);
   };
   draw();
-  if (openId) { const r = rows.find(x => x.id === openId); if (r) detail(r); }
   ["isearch", "ifil"].forEach(i => $(i).addEventListener("input", draw));
+  if (openId) { const r = rows.find(x => x.id === openId); if (r) detail(r); }
 }
 </script>
 </body>
