@@ -130,6 +130,7 @@ def read_section(cfg):
         # when sections.json has "show_final": true (hidden until Fahad says to reveal).
         fin = num(row[fcol]) if fcol is not None and fcol < len(row) else None
         rec["showResults"] = SHOW_FINAL
+        rec["passAt50"] = bool(cfg.get("pass_at_50"))
         if SHOW_FINAL and fin is not None:
             rec["final"] = fmt(fin)
             rec["bonusFinal"] = fmt(bonus_final)
@@ -140,7 +141,7 @@ def read_section(cfg):
             "items": rec["items"], "itemNames": rec["itemNames"], "itemMax": rec["itemMax"],
             "itemsTotal": rec["itemsTotal"], "part": part.get("value"),
             "work": rec["total"], "final": fmt(fin), "bonus": fmt(bonus),
-            "bonusReason": rec["bonusReason"], "bonusIn": bonus_in, "bonusFinal": fmt(bonus_final), "complete": rec["totalComplete"],
+            "bonusReason": rec["bonusReason"], "passAt50": bool(cfg.get("pass_at_50")), "bonusIn": bonus_in, "bonusFinal": fmt(bonus_final), "complete": rec["totalComplete"],
         })
         out[sid] = rec
     return out

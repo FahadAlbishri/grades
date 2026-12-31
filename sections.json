@@ -100,7 +100,8 @@
           "max": 2.5
         }
       ],
-      "bonus_included": true
+      "bonus_included": true,
+      "pass_at_50": true
     },
     {
       "file": "../49288/English1_49288_Grades.xlsx",
@@ -132,7 +133,8 @@
           "max": 2.5
         }
       ],
-      "bonus_included": true
+      "bonus_included": true,
+      "pass_at_50": true
     },
     {
       "file": "../51170/English1_51170_Grades.xlsx",
@@ -164,7 +166,8 @@
           "max": 2.5
         }
       ],
-      "bonus_included": true
+      "bonus_included": true,
+      "pass_at_50": true
     },
     {
       "file": "../51168/English1_51168_Grades.xlsx",
@@ -196,7 +199,8 @@
           "max": 2.5
         }
       ],
-      "bonus_included": true
+      "bonus_included": true,
+      "pass_at_50": true
     }
   ],
   "show_final": false
