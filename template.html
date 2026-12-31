@@ -129,6 +129,9 @@
   #gs { width:100%; box-sizing:border-box; font:inherit; padding:10px 12px; border:1.5px solid #b9d3cf; border-radius:10px; margin-bottom:10px; }
   .gres { list-style:none; margin:0 0 12px; padding:0; } .gres li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 10px; border-bottom:1px solid #e3eeec; cursor:pointer; } .gres li:hover { background:#f1faf8; } .gres small { color:#5b6f6c; display:block; }
   .orig { color:#7a6a3a; font-weight:400; } .oline { background:#f6f1e1; border-radius:8px; padding:6px 10px; margin:6px 0; font-size:.95rem; color:#5a4a1a; }
+  .ba { display:flex; align-items:center; gap:10px; margin:12px 0; } .baa { font-size:2rem; color:#00695c; font-weight:700; }
+  .bac { flex:1; border-radius:14px; padding:14px 10px; text-align:center; } .bac span { display:block; font-size:1.05rem; font-weight:700; margin-bottom:4px; } .bac b { font-size:3rem; line-height:1.1; display:block; font-variant-numeric:tabular-nums; } .bac b small { font-size:1rem; font-weight:400; } .bac div { margin-top:6px; font-size:1.1rem; }
+  .bac.bo { background:#eceff1; border:2px solid #90a4ae; color:#37474f; } .bac.bn { background:#e0f2f1; border:2px solid #00897b; color:#004d40; }
   .sgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
   .sbox { display:flex; flex-direction:column; gap:4px; align-items:flex-start; text-align:right; background:var(--teal-light); color:var(--teal-dark); border:1px solid var(--teal); border-radius:12px; padding:14px; font:inherit; cursor:pointer; }
   .sbox b { font-size:1.3rem; } .sbox span, .sbox small { font-size:.9rem; font-weight:600; }
@@ -303,6 +306,13 @@ function gradeOf(t, fin, p) { if (t === null || t === undefined) return ""; cons
 function gradeLegend() { return '<div class="glegend"><b>التقدير:</b> <span class="gl a">A+ 95+</span><span class="gl a">A 90–94</span><span class="gl b">B+ 85–89</span><span class="gl b">B 80–84</span><span class="gl c">C+ 75–79</span><span class="gl c">C 70–74</span><span class="gl d">D+ 65–69</span><span class="gl d">D 60–64</span><span class="gl f">F &lt;60</span><span class="gl f">F: النهائي 9 فأقل</span></div>'; }
 function origTot(r) { if (r.workOrig === null || r.workOrig === undefined || r.finalRaw === null || r.finalRaw === undefined) return null; return Math.min(100, Math.ceil(Math.round((r.workOrig + r.finalRaw) * 100) / 100)); }
 function gtxt(t, fin, p) { return gradeOf(t, fin, p).replace(/<[^>]+>/g, ''); }
+function baBlock(r) {
+  if (r.workOrig === null || r.workOrig === undefined) return "";
+  const ot = origTot(r), hasF = r.final !== null && r.final !== undefined && r.work !== null && r.work !== undefined, nt = hasF ? tot100(r) : null;
+  const so = ot !== null ? finalState({ work: r.workOrig, final: r.finalRaw, bonusFinal: 0, passAt50: r.passAt50, complete: true }) : null, sn = hasF ? finalState(r) : null;
+  const card = (cap, v, g, st, cls) => '<div class="bac ' + cls + '"><span>' + cap + '</span><b>' + (v === null ? "—" : v) + '<small>/100</small></b><div>' + g + (st ? ' <span class="pill ' + st[1] + '">' + st[0] + '</span>' : '') + '</div></div>';
+  return '<div class="ba">' + card("المجموع قبل الزيادات", ot, ot !== null ? gradeOf(ot, r.finalRaw, r.passAt50) : "", so, "bo") + '<div class="baa">←</div>' + card("المجموع بعد الزيادات", nt, nt !== null ? gradeOf(nt, r.final, r.passAt50) : "", sn, "bn") + '</div>';
+}
 function origLine(r) { if (r.workOrig === null || r.workOrig === undefined) return ""; const ot = origTot(r); const hasF = r.final !== null && r.final !== undefined && r.work !== null && r.work !== undefined; const nt = hasF ? tot100(r) : null;
   const L = ot !== null ? ot + ' (' + gtxt(ot, r.finalRaw, r.passAt50) + ')' : 'أعمال ' + r.workOrig; const R = nt !== null ? nt + ' (' + gtxt(nt, r.final, r.passAt50) + ')' : 'أعمال ' + r.work;
   return 'قبل: ' + L + ' ← بعد: ' + R; }
@@ -391,11 +401,11 @@ function openSection(rows0, secId, openId) {
     const bx = (label, val, c) => '<div class="dbox ' + (c || "") + '"><span>' + label + '</span><b>' + val + '</b></div>';
     $("result").innerHTML = '<section class="card"><div class="who dwho"><div><h2>' + esc(r.name) + '</h2><div class="meta">' + esc(r.course) + " · الشعبة " + esc(r.section) + " · " + r.id + '<br>' + esc(r.status) + '</div></div>'
       + (tot !== null ? '<div class="dscore ' + cls + '"><b>' + tot + '<small>/100</small></b>' + gradeOf(tot, r.final, r.passAt50) + '</div>' : '') + '</div>'
+      + baBlock(r)
       + sec("الاختبارات الشهرية", row("الشهري 1", r.m1, 20) + row("الشهري 2", r.m2, 20), "الأعلى × 2", r.approved, 40)
       + sec("الواجبات والكويزات والمشاركة", r.items.map((v, i) => row(names[i], v, mx[i])).join("") + row("المشاركة", r.part, 10),
             "المجموع", (r.itemsTotal === null || r.itemsTotal === undefined) && (r.part === null || r.part === undefined) ? null : Math.round(((r.itemsTotal || 0) + (r.part || 0)) * 100) / 100, 20)
       + sec("الاختبار النهائي", row("الاختبار النهائي", r.final, 40))
-      + (origLine(r) ? '<div class="oline">' + origLine(r) + '</div>' : '')
       + '<div class="dboxes">'
       + bx("مجموع أعمال السنة", nv(r.work) + " / 60", wcls)
       + bx("الاختبار النهائي", nv(r.final, "لم تُرصد") + " / 40")
