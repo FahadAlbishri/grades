@@ -68,6 +68,8 @@ def read_section(cfg):
     rcol = next((i for i, h in enumerate(headers) if "بونص" in h and "سبب" in h), None)
     wcol = next((i for i, h in enumerate(headers) if h.startswith("إضافة لأعمال السنة")), None)
     xcol = next((i for i, h in enumerate(headers) if h.startswith("إضافة للنهائي")), None)
+    ycol = next((i for i, h in enumerate(headers) if h.startswith("نقل التقدير") and "لأعمال" in h), None)
+    zcol = next((i for i, h in enumerate(headers) if h.startswith("نقل التقدير") and "للنهائي" in h), None)
     fcol = next((i for i, h in enumerate(headers) if "الاختبار النهائي" in h), None)
     out = {}
     for row in ws.iter_rows(min_row=5, values_only=True):
@@ -104,6 +106,9 @@ def read_section(cfg):
         bonus_in = None; bonus_final = None
         adjW = (num(row[wcol]) if wcol is not None and wcol < len(row) else None) or 0
         adjX = (num(row[xcol]) if xcol is not None and xcol < len(row) else None) or 0
+        adjW2 = (num(row[ycol]) if ycol is not None and ycol < len(row) else None) or 0
+        adjX2 = (num(row[zcol]) if zcol is not None and zcol < len(row) else None) or 0
+        adjW += adjW2; adjX += adjX2
         fin0 = num(row[fcol]) if fcol is not None and fcol < len(row) else None
         base_total = total
         if cfg.get("bonus_included") and bonus:
@@ -150,7 +155,7 @@ def read_section(cfg):
             "items": rec["items"], "itemNames": rec["itemNames"], "itemMax": rec["itemMax"],
             "itemsTotal": rec["itemsTotal"], "part": part.get("value"),
             "work": rec["total"], "final": fmt(fin), "bonus": fmt(bonus),
-            "bonusReason": rec["bonusReason"], "adjW": fmt(adjW) if adjW else None, "adjX": fmt(adjX) if adjX else None, "finalRaw": fmt(fin_raw), "passAt50": bool(cfg.get("pass_at_50")), "bonusIn": bonus_in, "bonusFinal": fmt(bonus_final), "complete": rec["totalComplete"],
+            "bonusReason": rec["bonusReason"], "adjW": fmt(adjW - adjW2) if adjW - adjW2 else None, "adjX": fmt(adjX - adjX2) if adjX - adjX2 else None, "adjW2": fmt(adjW2) if adjW2 else None, "adjX2": fmt(adjX2) if adjX2 else None, "finalRaw": fmt(fin_raw), "passAt50": bool(cfg.get("pass_at_50")), "bonusIn": bonus_in, "bonusFinal": fmt(bonus_final), "complete": rec["totalComplete"],
         })
         out[sid] = rec
     return out

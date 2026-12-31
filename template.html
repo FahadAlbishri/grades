@@ -100,7 +100,7 @@
   table.it th { background:var(--teal-light); color:var(--teal-dark); padding:8px 6px; font-size:.88rem; position:sticky; top:0; }
   table.it td { padding:7px 6px; white-space:nowrap; } table.it th { white-space:nowrap; }
   table.it td.n { text-align:center; direction:ltr; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  table.it tr.cl { cursor:pointer; } table.it tr.cl.lift td { background:#fff3cd; } table.it tr.cl.lift:hover td { background:#ffe8a3; } .lkey { display:inline-block; padding:2px 10px; border-radius:6px; background:#fff3cd; border:1px solid #f2c14e; color:#7a4f00; font-size:.9rem; } table.it tr.cl:hover td { background:#f1faf8; }
+  table.it tr.cl { cursor:pointer; } table.it tr.cl.lift td { background:#fff3cd; } table.it tr.cl.lift2 td { background:#dbeafe; } table.it tr.cl.lift2:hover td { background:#bfdbfe; } .lkey2 { display:inline-block; padding:2px 10px; border-radius:6px; background:#dbeafe; border:1px solid #7aa7e0; color:#1e3a6e; font-size:.9rem; } table.it tr.cl.lift:hover td { background:#ffe8a3; } .lkey { display:inline-block; padding:2px 10px; border-radius:6px; background:#fff3cd; border:1px solid #f2c14e; color:#7a4f00; font-size:.9rem; } table.it tr.cl:hover td { background:#f1faf8; }
   .gl { display:inline-block; min-width:2.2em; text-align:center; padding:1px 7px; border-radius:6px; font-weight:800; font-size:.9rem; margin:2px 3px; }
   .gl.a { background:#1b5e20; color:#fff; } .gl.b { background:#8bc34a; color:#000; } .gl.c { background:#ffeb3b; color:#000; } .gl.d { background:#ff9800; color:#000; } .gl.f { background:#e53935; color:#fff; }
   .glegend { margin:10px 0 4px; font-size:.9rem; }
@@ -344,13 +344,13 @@ function openSection(rows0, secId, openId) {
     const list = rows.filter(r => (!q || r.name.includes(q) || r.id.includes(q))
       && (!fil || finalState(r)[0] === fil));
     const cnt = {}; list.forEach(r => { const k = finalState(r)[0]; cnt[k] = (cnt[k] || 0) + 1; });
-    $("istats").innerHTML = '<span>العدد: ' + list.length + '</span>' + Object.keys(cnt).map(k => '<span>' + k + ': ' + cnt[k] + '</span>').join("") + (list.some(r => r.adjW || r.adjX) ? '<span class="lkey">مظلّل: كان راسبًا ونُجّح برفع المجموع إلى 60</span>' : '');
+    $("istats").innerHTML = '<span>العدد: ' + list.length + '</span>' + Object.keys(cnt).map(k => '<span>' + k + ': ' + cnt[k] + '</span>').join("") + (list.some(r => r.adjW || r.adjX) ? '<span class="lkey">أصفر: كان راسبًا ونُجّح برفع المجموع إلى 60</span>' : '') + (list.some(r => r.adjW2 || r.adjX2) ? '<span class="lkey2">أزرق: نُقل تقديره للتالي</span>' : '');
     let h = '<table class="it"><tr><th></th><th>الاسم</th><th>الرقم التدريبي</th><th>أعمال السنة /60</th><th>النهائي /40</th><th>المجموع /100</th><th>التقدير</th><th>بونص</th><th>الحالة</th></tr>';
     list.forEach(r => {
       const st = finalState(r);
       if (r.barred) { h += '<tr><td></td><td>' + esc(r.name) + '</td><td class="n">' + r.id + '</td><td colspan="6" class="bad">محروم</td></tr>'; return; }
       const tot = (r.final !== null && r.final !== undefined && r.work !== null) ? tot100(r) : null;
-      h += '<tr class="cl' + ((r.adjW || r.adjX) ? ' lift' : '') + '" data-id="' + r.id + '" data-s="' + esc(r.section) + '"><td><button type="button" class="xp" aria-expanded="false" title="إظهار التفاصيل">+</button></td><td>' + esc(r.name) + '</td><td class="n">' + r.id + '</td><td class="n"><b>' + nv(r.work) + '</b></td><td class="n"><b>' + nv(r.final, "لم تُرصد") + '</b></td><td class="n"><b>' + nv(tot) + '</b></td><td class="n">' + gradeOf(tot, r.final, r.passAt50) + '</td><td class="n">' + (r.bonusIn === "cancelled" ? "ملغى" : r.bonus ? "+" + r.bonus : "") + '</td><td><span class="pill ' + st[1] + '">' + st[0] + '</span></td></tr>'
+      h += '<tr class="cl' + ((r.adjW || r.adjX) ? ' lift' : (r.adjW2 || r.adjX2) ? ' lift2' : '') + '" data-id="' + r.id + '" data-s="' + esc(r.section) + '"><td><button type="button" class="xp" aria-expanded="false" title="إظهار التفاصيل">+</button></td><td>' + esc(r.name) + '</td><td class="n">' + r.id + '</td><td class="n"><b>' + nv(r.work) + '</b></td><td class="n"><b>' + nv(r.final, "لم تُرصد") + '</b></td><td class="n"><b>' + nv(tot) + '</b></td><td class="n">' + gradeOf(tot, r.final, r.passAt50) + '</td><td class="n">' + (r.bonusIn === "cancelled" ? "ملغى" : r.bonus ? "+" + r.bonus : "") + '</td><td><span class="pill ' + st[1] + '">' + st[0] + '</span></td></tr>'
         + '<tr class="dt hidden"><td></td><td colspan="8"><b>شهري 1:</b> ' + nv(r.m1) + ' &nbsp;·&nbsp; <b>شهري 2:</b> ' + nv(r.m2) + ' &nbsp;·&nbsp; <b>الشهريين /40:</b> ' + nv(r.approved) + ' &nbsp;·&nbsp; <b>الكويزات /10:</b> ' + nv(r.itemsTotal) + ' &nbsp;·&nbsp; <b>المشاركة /10:</b> ' + nv(r.part) + '</td></tr>';
     });
     $("itab").innerHTML = h + "</table>";
@@ -380,6 +380,7 @@ function openSection(rows0, secId, openId) {
       + bx("التقدير", tot !== null ? gradeOf(tot, r.final, r.passAt50) + (r.final < 10 && !r.passAt50 ? ' <small>راسب بسبب النهائي</small>' : '') : '<span class="wait">—</span>')
       + bx("النتيجة", '<span class="pill ' + stt[1] + '">' + (stt[0] === "ناجح" || stt[0] === "راسب" ? stt[0] : stt[0]) + '</span>', stt[1] === "g" ? "g" : stt[1] === "r" ? "r" : "")
       + '</div>'
+      + ((r.adjW2 || r.adjX2) ? '<div class="bonus"><div><b>نقل التقدير للتالي بأمر أ. فهد</b><small>' + (r.adjW2 ? 'أُضيف ' + r.adjW2 + ' لأعمال السنة. ' : '') + (r.adjX2 ? 'أُضيف ' + r.adjX2 + ' للنهائي.' : '') + '</small></div></div>' : '')
       + ((r.adjW || r.adjX) ? '<div class="bonus"><div><b>رفع المجموع إلى 60 بأمر أ. فهد</b><small>' + (r.adjW ? 'أُضيف ' + r.adjW + ' لأعمال السنة. ' : '') + (r.adjX ? 'أُضيف ' + r.adjX + ' للنهائي (الدرجة الأصلية ' + r.finalRaw + ').' : '') + '</small></div></div>' : '')
       + (r.bonus ? '<div class="bonus"><div><b>بونص: ' + r.bonus + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">' + (r.bonusIn === "cancelled" ? 'مُلغى (المجموع معه أقل من 50)' : r.bonusIn === "work" ? 'مُضاف إلى أعمال السنة' : r.bonusIn === "final" ? 'مُضاف إلى النهائي (أعمال السنة كاملة)' : 'غير مشمول في المجموع') + '</small></div></div>' : '')
       + '</section><p class="again"><button type="button" id="iback">→ عودة</button></p>';
