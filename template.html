@@ -380,6 +380,7 @@ function openSection(rows0, secId, openId) {
       + bx("التقدير", tot !== null ? gradeOf(tot, r.final, r.passAt50) + (r.final < 10 && !r.passAt50 ? ' <small>راسب بسبب النهائي</small>' : '') : '<span class="wait">—</span>')
       + bx("النتيجة", '<span class="pill ' + stt[1] + '">' + (stt[0] === "ناجح" || stt[0] === "راسب" ? stt[0] : stt[0]) + '</span>', stt[1] === "g" ? "g" : stt[1] === "r" ? "r" : "")
       + '</div>'
+      + ((r.adjW || r.adjX) ? '<div class="bonus"><div><b>رفع المجموع إلى 60 بأمر أ. فهد</b><small>' + (r.adjW ? 'أُضيف ' + r.adjW + ' لأعمال السنة. ' : '') + (r.adjX ? 'أُضيف ' + r.adjX + ' للنهائي (الدرجة الأصلية ' + r.finalRaw + ').' : '') + '</small></div></div>' : '')
       + (r.bonus ? '<div class="bonus"><div><b>بونص: ' + r.bonus + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">' + (r.bonusIn === "cancelled" ? 'مُلغى (المجموع معه أقل من 50)' : r.bonusIn === "work" ? 'مُضاف إلى أعمال السنة' : r.bonusIn === "final" ? 'مُضاف إلى النهائي (أعمال السنة كاملة)' : 'غير مشمول في المجموع') + '</small></div></div>' : '')
       + '</section><p class="again"><button type="button" id="iback">→ عودة</button></p>';
     $("iback").addEventListener("click", () => history.back());
