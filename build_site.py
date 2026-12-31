@@ -106,6 +106,7 @@ def read_section(cfg):
                 bonus_in = "final"; bonus_final = bonus
             else:
                 bonus_in = "work"; total += bonus
+                total = min(total, 60)
         rec.update({
             "m1": fmt(m1), "m2": fmt(m2), "approved": fmt(approved),
             "items": [fmt(x) for x in items], "itemsTotal": fmt(sub),
