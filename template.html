@@ -210,7 +210,7 @@ function render(r) {
     return h + '<div class="barred">أنت محروم من هذا المقرر بسبب الغياب، ولا تظهر لك درجات فيه. للاستفسار راجع مدرب المقرر.</div></section>';
   }
 
-  if (r.bonus !== null && r.bonus !== undefined) {
+  if (r.bonus !== null && r.bonus !== undefined && !r.bonusIn) {
     h += '<div class="bonus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>'
       + '<div><b>بونص: ' + r.bonus + (r.bonus === 1 ? ' درجة' : r.bonus === 2 ? ' درجتان' : r.bonus <= 10 ? ' درجات' : ' درجة') + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">' + (r.bonusIn === "work" ? 'مُضاف إلى مجموع أعمال السنة' : r.bonusIn === "final" ? 'أعمال السنة كاملة، فيُضاف إلى الاختبار النهائي' : 'غير مشمول في المجموع حاليًا، ويُضاف لاحقًا') + '</small></div></div>';
   }
@@ -220,43 +220,15 @@ function render(r) {
   h += '<div class="total' + cls + '"><div>مجموع درجات أعمال السنة<small>'
     + (complete ? "قبل الاختبار النهائي" : "لم تكتمل جميع الدرجات بعد")
     + '</small></div><b class="en">' + r.total + " / 60</b></div>";
-  if (complete) {
-    const need = Math.max(10, Math.round((60 - r.total) * 100) / 100);
-    if (need > 40) {
-      h += '<div class="need"><div>من المهم أن تحصل على الدرجة الكاملة في الاختبار النهائي</div></div>';
-    } else {
-      h += '<div class="need"><div>المطلوب في الاختبار النهائي للنجاح<small>النجاح: 10 من 40 على الأقل في النهائي، ومجموع 60 من 100</small></div><b class="en">' + need + " / 40</b></div>";
+  if (r.showResults) {
+    const hasF = r.final !== null && r.final !== undefined;
+    h += '<div class="total"><div>الاختبار النهائي</div><b class="en">' + (hasF ? r.final + " / 40" : "لم تُرصد بعد") + "</b></div>";
+    if (hasF && complete) {
+      const rr = { work: r.total, final: r.final, bonusFinal: r.bonusFinal, complete: true };
+      const t100 = tot100(rr), st = finalState(rr);
+      h += '<div class="total ' + st[1] + '"><div>المجموع الكامل<small>' + gradeOf(t100, r.final) + " &nbsp; " + st[0] + '</small></div><b class="en">' + t100 + " / 100</b></div>";
     }
   }
-
-  h += "<table>";
-  h += '<tr class="group"><td colspan="2">الاختبارات الشهرية</td></tr>';
-  h += "<tr><td>الاختبار الشهري 1</td><td class='v'>" + examCell(r.m1) + "</td></tr>";
-  h += "<tr><td>الاختبار الشهري 2</td><td class='v'>" + examCell(r.m2) + "</td></tr>";
-  h += "<tr class='sub'><td>درجة الاختبارات الشهرية</td><td class='v'>" + cell(r.approved, 40) + "</td></tr>";
-
-  h += '<tr class="group"><td colspan="2">الكويزات والواجب</td></tr>';
-  const names = r.itemNames || ITEM_NAMES, maxes = r.itemMax || r.items.map(() => 2);
-  r.items.forEach((v, i) => {
-    h += "<tr><td>" + esc(names[i]) + "</td><td class='v'>" + itemCell(v, maxes[i]) + "</td></tr>";
-  });
-  h += "<tr class='sub'><td>مجموع الكويزات والواجب</td><td class='v'>" + cell(r.itemsTotal, 10) + "</td></tr>";
-
-  h += '<tr class="group"><td colspan="2">المشاركة</td></tr>';
-  h += "<tr><td>المشاركة</td><td class='v'>" + partCell(r.participation) + "</td></tr>";
-  h += "</table></section>";
-
-  // What's missing
-  const miss = [];
-  if (r.m1 === 0) miss.push(["bad", "الاختبار الشهري 1: غائب", ""]);
-  if (r.m2 === 0) miss.push(["bad", "الاختبار الشهري 2: غائب", ""]);
-  r.items.forEach((v, i) => {
-    if (v === 0) miss.push(["bad", names[i] + ": لم يُسلَّم (0 من " + maxes[i] + ")", ""]);
-  });
-
-  h += '<section class="card missing"><h3>ما ينقصك</h3>';
-  if (!miss.length) h += '<div class="none">لا يوجد نقص، أحسنت 👏</div>';
-  else h += "<ul>" + miss.map(m => '<li class="' + m[0] + '">' + m[1] + (m[2] ? "<small>" + m[2] + "</small>" : "") + "</li>").join("") + "</ul>";
   h += "</section>";
   return h;
 }

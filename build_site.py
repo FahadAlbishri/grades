@@ -129,8 +129,10 @@ def read_section(cfg):
         # Final exam grade: read always, but only written to the record (hence to the page)
         # when sections.json has "show_final": true (hidden until Fahad says to reveal).
         fin = num(row[fcol]) if fcol is not None and fcol < len(row) else None
+        rec["showResults"] = SHOW_FINAL
         if SHOW_FINAL and fin is not None:
             rec["final"] = fmt(fin)
+            rec["bonusFinal"] = fmt(bonus_final)
         INSTRUCTOR.append({
             "id": sid, "name": rec["name"], "section": cfg["section"], "course": cfg["course"],
             "status": status, "barred": False,
