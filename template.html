@@ -378,7 +378,7 @@ function openSection(rows0, secId, openId) {
       const st = finalState(r);
       if (r.barred) { h += '<tr><td></td><td>' + esc(r.name) + '</td><td class="n">' + r.id + '</td><td colspan="6" class="bad">محروم</td></tr>'; return; }
       const tot = (r.final !== null && r.final !== undefined && r.work !== null) ? tot100(r) : null;
-      h += '<tr class="cl" data-id="' + r.id + '" data-s="' + esc(r.section) + '"><td><button type="button" class="xp" aria-expanded="false" title="إظهار التفاصيل">+</button></td><td>' + esc(r.name) + '</td><td class="n">' + r.id + '</td><td class="n"><b>' + nv(r.work) + '</b></td><td class="n"><b>' + nv(r.final, "لم تُرصد") + '</b></td><td class="n"><b>' + nv(tot) + '</b></td><td class="n">' + gradeOf(tot, r.final) + '</td><td class="n">' + (r.bonus ? "+" + r.bonus : "") + '</td><td><span class="pill ' + st[1] + '">' + st[0] + '</span></td></tr>'
+      h += '<tr class="cl" data-id="' + r.id + '" data-s="' + esc(r.section) + '"><td><button type="button" class="xp" aria-expanded="false" title="إظهار التفاصيل">+</button></td><td>' + esc(r.name) + '</td><td class="n">' + r.id + '</td><td class="n"><b>' + nv(r.work) + '</b></td><td class="n"><b>' + nv(r.final, "لم تُرصد") + '</b></td><td class="n"><b>' + nv(tot) + '</b></td><td class="n">' + gradeOf(tot, r.final) + '</td><td class="n">' + (r.bonusIn === "cancelled" ? "ملغى" : r.bonus ? "+" + r.bonus : "") + '</td><td><span class="pill ' + st[1] + '">' + st[0] + '</span></td></tr>'
         + '<tr class="dt hidden"><td></td><td colspan="8"><b>شهري 1:</b> ' + nv(r.m1) + ' &nbsp;·&nbsp; <b>شهري 2:</b> ' + nv(r.m2) + ' &nbsp;·&nbsp; <b>الشهريين /40:</b> ' + nv(r.approved) + ' &nbsp;·&nbsp; <b>الكويزات /10:</b> ' + nv(r.itemsTotal) + ' &nbsp;·&nbsp; <b>المشاركة /10:</b> ' + nv(r.part) + '</td></tr>';
     });
     $("itab").innerHTML = h + "</table>";
@@ -408,7 +408,7 @@ function openSection(rows0, secId, openId) {
       + bx("التقدير", tot !== null ? gradeOf(tot, r.final) + (r.final < 10 ? ' <small>راسب بسبب النهائي</small>' : '') : '<span class="wait">—</span>')
       + bx("النتيجة", '<span class="pill ' + stt[1] + '">' + (stt[0] === "ناجح" || stt[0] === "راسب" ? stt[0] : stt[0]) + '</span>', stt[1] === "g" ? "g" : stt[1] === "r" ? "r" : "")
       + '</div>'
-      + (r.bonus ? '<div class="bonus"><div><b>بونص: ' + r.bonus + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">' + (r.bonusIn === "work" ? 'مُضاف إلى أعمال السنة' : r.bonusIn === "final" ? 'مُضاف إلى النهائي (أعمال السنة كاملة)' : 'غير مشمول في المجموع') + '</small></div></div>' : '')
+      + (r.bonus ? '<div class="bonus"><div><b>بونص: ' + r.bonus + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">' + (r.bonusIn === "cancelled" ? 'مُلغى (المجموع معه أقل من 50)' : r.bonusIn === "work" ? 'مُضاف إلى أعمال السنة' : r.bonusIn === "final" ? 'مُضاف إلى النهائي (أعمال السنة كاملة)' : 'غير مشمول في المجموع') + '</small></div></div>' : '')
       + '</section><p class="again"><button type="button" id="iback">→ عودة</button></p>';
     $("iback").addEventListener("click", () => history.back());
     window.scrollTo(0, 0);
