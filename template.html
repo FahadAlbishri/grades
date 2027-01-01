@@ -163,6 +163,21 @@ tr.dt.hidden{display:none}
   .gl { direction:ltr; unicode-bidi:isolate; }
   table.cmp td:first-child { min-width:120px; }
   @media (max-width:600px) { .pb { width:44px; } table.cmp th, table.cmp td { padding:6px 3px; } table.cmp { font-size:.9rem; } }
+  .inav { position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 0 6px; margin:0 0 10px; border-bottom:1px solid var(--line); }
+  .nvb { display:flex; flex-wrap:wrap; gap:6px; }
+  .nv { font:inherit; font-size:.95rem; font-weight:700; background:#fff; color:var(--teal-dark); border:1.5px solid var(--line); border-radius:99px; padding:6px 14px; cursor:pointer; box-shadow:none; }
+  .nv.on { background:var(--teal-dark); color:#fff; border-color:var(--teal-dark); }
+  .crumb { margin-top:6px; font-size:.9rem; color:var(--muted); font-weight:600; } .crumb a { color:var(--teal); cursor:pointer; text-decoration:underline; }
+  details.more { margin:14px 0 6px; border:1.5px solid var(--line); border-radius:12px; padding:6px 14px; background:#fff; } details.more summary { cursor:pointer; font-weight:700; color:var(--teal-dark); padding:6px 0; }
+  .imp { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; } .imp div { background:var(--teal-light); border-radius:10px; padding:8px 12px; } .imp span { display:block; font-size:.92rem; color:var(--muted); font-weight:600; } .imp b { font-size:1.25rem; direction:ltr; display:inline-block; }
+  .pb.wide { width:120px; } .pb i.y { background:#f2b01e; } .pb i.r { background:#e53935; }
+  .xbar { display:flex; gap:8px; margin:0 0 8px; } .mbar { display:inline-flex; margin-top:8px; border:1.5px solid var(--teal); border-radius:99px; overflow:hidden; } .mb { font:inherit; font-size:.92rem; font-weight:700; background:#fff; color:var(--teal-dark); border:0; padding:5px 14px; cursor:pointer; box-shadow:none; border-radius:0; } .mb.on { background:var(--teal); color:#fff; }
+  table.lg { width:100%; font-size:.88rem; min-width:560px; } table.lg th { background:var(--teal-light); padding:5px; } table.lg td { padding:5px; vertical-align:top; border-bottom:1px solid #e3eeec; } table.lg td.n { white-space:nowrap; }
+  @media print { header, .inav, .xbar, .again, .ctl, .chips, footer, #gs, .mbar { display:none !important; } body { background:#fff; } .card { box-shadow:none; border:0; } .lrow { break-inside:avoid; } }
+  .chip:hover { background:#eaf5f3; color:var(--teal-dark); } .chip.on:hover { background:var(--teal); color:#fff; } .chip.ga.on:hover { background:#1b5e20; color:#fff; } .chip.gb.on:hover { background:#8bc34a; color:#000; } .chip.gc.on:hover { background:#ffeb3b; color:#000; } .chip.gd.on:hover { background:#ff9800; color:#000; } .chip.gf.on:hover { background:#e53935; color:#fff; }
+  .nv:hover { background:#eaf5f3; color:var(--teal-dark); } .nv.on:hover { background:var(--teal-dark); color:#fff; } .mb:hover { background:#eaf5f3; color:var(--teal-dark); } .mb.on:hover { background:var(--teal); color:#fff; }
+  .tile:hover { filter:brightness(.97); color:inherit; } .tile.g:hover { color:#1b5e20; } .tile.r:hover { color:var(--red); } .tile.y:hover { color:#7a4f00; } .tile:not(.g):not(.r):not(.y):hover { color:var(--teal-dark); } .drow:hover { color:inherit; }
+  @media (max-width:600px) { .inav { position:static; } .nv { font-size:.88rem; padding:5px 10px; } }
 </style>
 </head>
 <body>
@@ -481,7 +496,7 @@ function clsBlock(rows, scopeFixed) {
   h += '<div class="chips" id="ccats">' + CATS.map(([k, l]) => '<button type="button" class="chip' + (CLS.k === k ? " on" : "") + '" data-k="' + k + '">' + l + '</button>').join("") + '</div>'
     + '<div class="chips" id="cgr"><span class="chl">حسب التقدير:</span>' + LETTERS.map(l => '<button type="button" class="chip g' + LCLS[l] + (CLS.k === "g:" + l ? " on" : "") + '" data-k="g:' + l + '">' + l + '</button>').join("") + '</div>'
     + '<div class="ctl ictl"><input id="cq" placeholder="بحث بالاسم أو الرقم التدريبي" value="' + esc(CLS.q) + '"><select id="csort"><option value="t"' + (CLS.sort === "t" ? " selected" : "") + '>الترتيب: المجموع</option><option value="name"' + (CLS.sort === "name" ? " selected" : "") + '>الترتيب: الاسم</option><option value="sec"' + (CLS.sort === "sec" ? " selected" : "") + '>الترتيب: الشعبة</option></select></div>'
-    + '<div id="clist"></div></div>';
+    + exportBar() + '<div id="clist"></div></div>';
   return h;
 }
 function clsDraw(rows) {
@@ -499,6 +514,7 @@ function clsBind(rows, scopeFixed) {
   document.querySelectorAll("#ccats .chip, #cgr .chip").forEach(b => b.addEventListener("click", () => { CLS.k = b.dataset.k; CLS.all = false; redraw(); }));
   $("cq").addEventListener("input", () => { CLS.q = $("cq").value; CLS.all = false; clsDraw(rows); });
   $("csort").addEventListener("change", () => { CLS.sort = $("csort").value; clsDraw(rows); });
+  wireExport(() => csvOfEvs(clsPick(rows).es), "تصنيف-المتدربين");
   if (!scopeFixed) $("cscope").addEventListener("change", () => { CLS.c = $("cscope").value; clsDraw(rows); });
   clsDraw(rows);
 }
@@ -510,6 +526,7 @@ function openCls(rows, st) {
   document.querySelector("main").classList.add("wide"); window.scrollTo(0, 0);
   $("result").innerHTML = '<section class="card"><h2 style="margin:0 0 10px">التصنيفات</h2>' + clsBlock(rows, false) + '</section><p class="again"><button type="button" id="cb">→ عودة</button></p>';
   $("cb").addEventListener("click", () => history.back());
+  addNav("cls", crHome + " › التصنيفات", true);
   clsBind(rows, false);
 }
 function openCourse(rows, c, st) {
@@ -519,6 +536,7 @@ function openCourse(rows, c, st) {
   CLS.c = c;
   let h = '<section class="card"><h2 style="margin:0 0 10px">' + esc(c) + '</h2>';
   if (s.tested || s.nof || s.pass) h += tilesHtml(s, c) + distHtml(s, c); else h += '<div class="lnote">النهائي لم يُجرَ بعد لهذا المقرر؛ المعروض أعمال السنة فقط' + (s.wavg !== null ? ' (المتوسط ' + s.wavg + '/60)' : '') + '.</div>';
+  h += '<details class="more"><summary>أثر الزيادات وأين خسر المتدربون درجاتهم</summary>' + impactHtml(rs) + lossHtml(rs) + '</details>';
   h += '<h3 class="sh">الشعب</h3><div class="sgrid">' + secs.map(id => { const l = rs.filter(r => r.section === id), ss = stats(l);
       return '<button type="button" class="sbox" data-s="' + esc(id) + '"><b>' + esc(id) + '</b><span>' + l.length + ' متدرب</span><small>' + (ss.tested ? 'نجاح ' + ss.pct + '٪ · متوسط ' + ss.avg : 'لم يُختبر') + '</small></button>'; }).join("") + '</div>'
     + (secs.length > 1 && s.tested ? cmpHtml(rs, "section") : "")
@@ -527,6 +545,7 @@ function openCourse(rows, c, st) {
   $("cb").addEventListener("click", () => history.back());
   $("result").querySelectorAll(".sbox").forEach(b => b.addEventListener("click", () => { instGo({ iv: "sec", s: b.dataset.s }); openSection(rows, b.dataset.s); }));
   $("result").querySelectorAll(".cr[data-sec]").forEach(b => b.addEventListener("click", () => { instGo({ iv: "sec", s: b.dataset.sec }); openSection(rows, b.dataset.sec); }));
+  addNav("home", crHome + " › " + esc(c), true);
   wireSummary(rows, c);
   clsBind(rs, true);
 }
@@ -552,7 +571,7 @@ function openMiss(rows) {
   document.querySelector("main").classList.add("wide"); window.scrollTo(0, 0);
   const l = missList(rows);
   let h = '<section class="card"><h2 style="margin:0 0 6px">ينجحون لو أكملوا النواقص (' + l.length + ')</h2><div class="lnote">راسبون لهم نهائي، وعندهم كويز أو واجب بصفر، ولو أخذوا درجته كاملة يبلغ مجموعهم 50 فأعلى (فيُرفع إلى 60 حسب القاعدة). الحساب مع بونص +2 لأنه يعود عند بلوغ 50. لا يدخل من رسوبه بسبب النهائي، ولا إنجليزي 4.</div>';
-  if (!l.length) h += '<p class="orig">لا يوجد.</p>';
+  if (!l.length) h += '<p class="orig">لا يوجد.</p>'; else h += exportBar();
   l.forEach(x => {
     h += '<div class="lrow mrow" data-id="' + x.r.id + '" data-s="' + esc(x.r.section) + '"><div class="nm">' + esc(x.r.name) + '<small>الشعبة ' + esc(x.r.section) + ' · ' + esc(x.r.course) + '</small>'
       + '<small class="need">ينقصه: ' + x.miss.map(m => esc(m.n) + ' (' + m.m + ')' + (m.z ? ' <i class="zt">سلّم وأخذ 0</i>' : ' <i class="nt">لم يسلّم</i>')).join("، ") + '</small>'
@@ -562,9 +581,70 @@ function openMiss(rows) {
   h += '</section><p class="again"><button type="button" id="cb">→ عودة</button></p>';
   $("result").innerHTML = h;
   $("cb").addEventListener("click", () => history.back());
+  addNav("miss", crHome + " › ينجحون لو أكملوا النواقص");
+  wireExport(() => ({ head: ["الاسم", "الرقم التدريبي", "المقرر", "الشعبة", "المجموع الحالي", "المجموع الممكن", "ينقصه", "بالبونص فقط"],
+    rows: l.map(x => [x.r.name, x.r.id, x.r.course, x.r.section, x.cur, x.pot, x.miss.map(m => m.n + " (" + m.m + ")" + (m.z ? " سلّم وأخذ 0" : " لم يسلّم")).join("، "), x.byBonus ? "نعم" : ""]) }), "ينجحون-لو-اكملوا-النواقص");
   $("result").querySelectorAll(".lrow").forEach(el => el.addEventListener("click", () => { instGo({ iv: "det", s: el.dataset.s, id: el.dataset.id }); openSection(rows, el.dataset.s, el.dataset.id); }));
 }
+
+// ---- المرحلة 2: أين خسروا، أثر الزيادات، التصدير، وضع قبل/بعد ----
+function lossHtml(rows) {
+  const A = { m: [0, 0], q: [0, 0], p: [0, 0], f: [0, 0] };
+  rows.forEach(r => { const e = ev(r); if (e.st === "barred") return;
+    if (!isN(r.approved)) { A.m[0] += r.approved; A.m[1]++; }
+    if (!isN(r.itemsTotal)) { A.q[0] += r.itemsTotal; A.q[1]++; }
+    if (!isN(r.part)) { A.p[0] += r.part; A.p[1]++; }
+    if (e.st !== "nh" && !isN(e.fin)) { A.f[0] += e.fin; A.f[1]++; } });
+  const line = (l, k, mx) => { const a = A[k]; if (!a[1]) return ""; const v = Math.round(10 * a[0] / a[1]) / 10, pc = Math.round(100 * v / mx);
+    return '<tr><td>' + l + '</td><td class="n"><b>' + v + '</b> / ' + mx + '</td><td><span class="pb wide"><i class="' + (pc >= 75 ? "" : pc >= 60 ? "y" : "r") + '" style="width:' + pc + '%"></i></span> <b>' + pc + '٪</b></td></tr>'; };
+  return '<h3 class="sh">أين خسر المتدربون درجاتهم</h3><table class="cmp"><tr><th>البند</th><th>المتوسط</th><th>من الدرجة الكاملة</th></tr>'
+    + line("الاختبارات الشهرية", "m", 40) + line("الكويزات والواجب", "q", 10) + line("المشاركة", "p", 10) + line("الاختبار النهائي", "f", 40) + '</table>';
+}
+function impactHtml(rows) {
+  const L = i => LETTERS.indexOf(i);
+  let n = 0, pb = 0, pa = 0, flip = 0, moved = 0, sb = 0, sa = 0;
+  rows.forEach(r => { const a = ev(r, "after"), b = ev(r, "before"); if (a.t === null || b.t === null || (a.st !== "pass" && a.st !== "fail")) return;
+    n++; sb += b.t; sa += a.t; if (b.st === "pass") pb++; if (a.st === "pass") pa++; if (a.st === "pass" && b.st !== "pass") flip++; if (L(a.L) < L(b.L)) moved++; });
+  if (!n) return "";
+  const pc = x => Math.round(100 * x / n);
+  return '<h3 class="sh">أثر الزيادات</h3><div class="imp"><div><span>نجحوا بسبب الزيادات</span><b>' + flip + '</b></div><div><span>انتقل تقديرهم للأعلى</span><b>' + moved + '</b></div>'
+    + '<div><span>نسبة النجاح قبل ← بعد</span><b>' + pc(pb) + '٪ ← ' + pc(pa) + '٪</b></div><div><span>المتوسط قبل ← بعد</span><b>' + (Math.round(10 * sb / n) / 10) + ' ← ' + (Math.round(10 * sa / n) / 10) + '</b></div></div>'
+    + '<div class="lnote">«قبل» بالقاعدة الأصلية: مجموع 60 ونهائي 10. العدد المقارَن: ' + n + ' متدربًا لهم نهائي.</div>';
+}
+function downloadCsv(name, head, data) {
+  const q = v => '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"';
+  const csv = "\ufeff" + [head, ...data].map(r => r.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+function exportBar(id) { return '<div class="xbar"><button type="button" class="chip" data-x="print">🖨 طباعة</button><button type="button" class="chip" data-x="csv">⬇ Excel</button></div>'; }
+function wireExport(getData, name) {
+  document.querySelectorAll(".xbar .chip").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.x === "print") window.print(); else { const d = getData(); downloadCsv(name + ".csv", d.head, d.rows); } }));
+}
+const STW = { pass: "ناجح", fail: "راسب", nof: "بانتظار النهائي", inc: "درجات ناقصة", barred: "محروم", nh: "النهائي لم يُجرَ" };
+function csvOfEvs(es) {
+  return { head: ["الاسم", "الرقم التدريبي", "المقرر", "الشعبة", "أعمال السنة /60", "النهائي /40", "المجموع /100", "التقدير", "الحالة"],
+    rows: es.map(e => [e.r.name, e.r.id, e.r.course, e.r.section, e.work, e.fin, e.t, e.L, STW[e.st]]) };
+}
+function modeBar() {
+  return '<div class="mbar" role="group" aria-label="الأرقام"><button type="button" class="mb' + (MODE === "after" ? " on" : "") + '" data-m="after">بعد الزيادات</button><button type="button" class="mb' + (MODE === "before" ? " on" : "") + '" data-m="before">قبل الزيادات</button></div>'
+    + (MODE === "before" ? '<div class="lnote">الأرقام قبل الزيادات: بالقاعدة الأصلية (مجموع 60 ونهائي 10).</div>' : "");
+}
 const normAr = s => String(s || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
+
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-home]"); if (a && INST_ROWS) { instGo({ iv: "secs" }); showInstructor(INST_ROWS, true); } });
+function addNav(active, crumb, withMode) {
+  const b = (k, l) => '<button type="button" class="nv' + (active === k ? " on" : "") + '" data-nv="' + k + '">' + l + '</button>';
+  $("result").insertAdjacentHTML("afterbegin", '<nav class="inav" aria-label="التنقل"><div class="nvb">' + b("home", "كل المقررات") + b("cls", "التصنيفات") + b("miss", "ينجحون لو أكملوا النواقص") + '</div>' + (crumb ? '<div class="crumb">' + crumb + '</div>' : "") + (withMode ? modeBar() : "") + '</nav>');
+  $("result").querySelectorAll(".mb").forEach(el => el.addEventListener("click", () => { MODE = el.dataset.m; const st = history.state; if (INST_ROWS && st && st.iv) instRender(st); }));
+  $("result").querySelectorAll(".nv").forEach(el => el.addEventListener("click", () => {
+    const k = el.dataset.nv;
+    if (k === "home") { instGo({ iv: "secs" }); showInstructor(INST_ROWS, true); }
+    else if (k === "cls") { CLS = { c: "", k: "all", sort: "t", q: "" }; instGo({ iv: "cls", cls: Object.assign({}, CLS) }); openCls(INST_ROWS); }
+    else { instGo({ iv: "miss" }); openMiss(INST_ROWS); }
+  }));
+}
+const crHome = '<a data-home>كل المقررات</a>';
 let INST_ROWS = null;
 function instGo(st) { try { history.pushState(st, "", location.href); } catch (e) {} }
 function instRender(st) {
@@ -589,12 +669,12 @@ function showInstructor(rows, noPush) {
     + '<h2 style="margin:0 0 10px">كل المقررات</h2>' + tilesHtml(s, "")
     + '<div class="lnote">الإحصاءات للمقررات التي أُجري نهائيها' + (s.nh ? ' (إنجليزي 4 لم يُختبر بعد، وهو غير محسوب)' : '') + '.</div>'
     + distHtml(s, "") + cmpHtml(rows, "course")
-    + '<div class="lbtns" style="margin-top:16px"><button type="button" class="lbtn lc" data-go="cls">التصنيفات</button>'
-    + '<button type="button" class="lbtn lm" data-go="miss">ينجحون لو أكملوا النواقص <b>' + ml + '</b></button></div>'
+    + '<details class="more"><summary>أثر الزيادات وأين خسر المتدربون درجاتهم</summary>' + impactHtml(rows) + lossHtml(rows) + '</details>'
     + '<h3 class="sh">المقررات</h3><div class="sgrid">' + cs.map(c => { const l = rows.filter(r => r.course === c), ss = stats(l);
       return '<button type="button" class="sbox" data-course="' + esc(c) + '"><b>' + esc(c) + '</b><span>' + l.length + ' متدرب · ' + new Set(l.map(r => r.section)).size + ' شعب</span><small>' + (ss.tested ? 'نجاح ' + ss.pct + '٪ · متوسط ' + ss.avg : 'لم يُختبر بعد') + '</small></button>'; }).join("")
     + '</div></section><p class="again"><button type="button" id="iout">→ عودة</button></p>';
   $("result").innerHTML = h;
+  addNav("home", "", true);
   wireSummary(rows, "");
   $("result").querySelectorAll(".lbtn").forEach(b => b.addEventListener("click", () => {
     if (b.dataset.go === "miss") { instGo({ iv: "miss" }); openMiss(rows); }
@@ -623,6 +703,7 @@ function openSection(rows0, secId, openId) {
     + '<div class="stats" id="istats"></div><div class="tw" id="itab"></div>' + '</section>'
     + '<p class="again"><button type="button" id="iback0">→ عودة</button></p>';
   $("iback0").addEventListener("click", back);
+  addNav("home", crHome + " › " + esc(rows[0].course) + " › الشعبة " + esc(secId));
   const draw = () => {
     const q = $("isearch").value.trim(), fil = $("ifil").value;
     const list = rows.filter(r => (!q || r.name.includes(q) || r.id.includes(q))
@@ -658,6 +739,7 @@ function openSection(rows0, secId, openId) {
       + sec("الواجبات والكويزات والمشاركة", r.items.map((v, i) => row(names[i], v, mx[i])).join("") + row("المشاركة", r.part, 10),
             "المجموع", (r.itemsTotal === null || r.itemsTotal === undefined) && (r.part === null || r.part === undefined) ? null : Math.round(((r.itemsTotal || 0) + (r.part || 0)) * 100) / 100, 20)
       + sec("الاختبار النهائي", row("الاختبار النهائي", r.ba ? r.ba.fa : r.final, 40))
+      + (r.log && r.log.length ? '<details class="more"><summary>سجل التعديلات (' + r.log.length + ')</summary><div class="tw"><table class="lg"><tr><th>التاريخ</th><th>البند</th><th>من</th><th>إلى</th><th>السبب</th></tr>' + r.log.map(x => '<tr><td class="n">' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3]) + '</td><td>' + esc(x[4]) + '</td></tr>').join("") + '</table></div></details>' : '')
       + (r.ba ? '' : '<div class="dboxes">'
       + bx("مجموع أعمال السنة", nv(r.work) + " / 60", wcls)
       + bx("الاختبار النهائي", nv(r.final, "لم تُرصد") + " / 40")
@@ -671,6 +753,7 @@ function openSection(rows0, secId, openId) {
       + (r.ba ? '' : r.bonus2 ? '<div class="bonus"><div><b>بونص إضافي: ' + r.bonus2 + '</b>' + (r.bonus2Reason ? '<small>' + esc(r.bonus2Reason) + '</small>' : '') + '<small class="note">مُضاف إلى النهائي بعد نقل التقدير</small></div></div>' : '')
       + '</section><p class="again"><button type="button" id="iback">→ عودة</button></p>';
     $("iback").addEventListener("click", () => history.back());
+    addNav("home", crHome + " › " + esc(r.course) + " › الشعبة " + esc(r.section) + " › " + esc(r.name));
     window.scrollTo(0, 0);
   };
   draw();

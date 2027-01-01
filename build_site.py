@@ -74,6 +74,7 @@ def read_section(cfg):
     ecol = next((i for i, h in enumerate(headers) if h.startswith("بونص إضافي")), None)
     ercol = next((i for i, h in enumerate(headers) if h.startswith("سبب البونص الإضافي")), None)
     subs_by_name = read_subs(path, cfg)
+    log_rows = read_log(path)
     out = {}
     for row in ws.iter_rows(min_row=5, values_only=True):
         sid = row[1]
@@ -168,6 +169,7 @@ def read_section(cfg):
             "ba": ba, "finalHeld": cfg.get("final_held", True),
             "id": sid, "name": rec["name"], "section": cfg["section"], "course": cfg["course"],
             "subs": subs_by_name.get(norm_name(rec["name"])),
+            "log": [l for l in log_rows if rec["name"] in l[1] and not l[1].startswith("جميع")] and [[l[0], l[2], l[3], l[4], l[5]] for l in log_rows if rec["name"] in l[1] and not l[1].startswith("جميع")],
             "status": status, "barred": False,
             "m1": rec["m1"], "m2": rec["m2"], "approved": rec["approved"],
             "items": rec["items"], "itemNames": rec["itemNames"], "itemMax": rec["itemMax"],
@@ -176,6 +178,18 @@ def read_section(cfg):
             "bonusReason": rec["bonusReason"], "workOrig": fmt(base_total) if cfg.get("bonus_included") else None, "adjW": fmt(adjW - adjW2) if adjW - adjW2 else None, "adjX": fmt(adjX - adjX2) if adjX - adjX2 else None, "adjW2": fmt(adjW2) if adjW2 else None, "adjX2": fmt(adjX2) if adjX2 else None, "finalRaw": fmt(fin_raw), "passAt50": bool(cfg.get("pass_at_50")), "bonus2": fmt(extra), "bonus2Reason": extra_reason if extra else "", "bonusIn": bonus_in, "bonusFinal": fmt(bonus_final), "complete": rec["totalComplete"],
         })
         out[sid] = rec
+    return out
+
+
+def read_log(path):
+    """Instructor-only: rows of the sheet «سجل التعديلات» (date, trainee(s), item, old, new, reason)."""
+    wb = openpyxl.load_workbook(path, data_only=True)
+    if "سجل التعديلات" not in wb.sheetnames:
+        return []
+    out = []
+    for r in wb["سجل التعديلات"].iter_rows(min_row=2, values_only=True):
+        if r[0] and r[1]:
+            out.append(["" if v is None else str(v) for v in (r[0], r[1], r[2], r[3], r[4], r[5])])
     return out
 
 
