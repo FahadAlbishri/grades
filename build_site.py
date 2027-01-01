@@ -71,6 +71,8 @@ def read_section(cfg):
     ycol = next((i for i, h in enumerate(headers) if h.startswith("نقل التقدير") and "لأعمال" in h), None)
     zcol = next((i for i, h in enumerate(headers) if h.startswith("نقل التقدير") and "للنهائي" in h), None)
     fcol = next((i for i, h in enumerate(headers) if "الاختبار النهائي" in h), None)
+    ecol = next((i for i, h in enumerate(headers) if h.startswith("بونص إضافي")), None)
+    ercol = next((i for i, h in enumerate(headers) if h.startswith("سبب البونص الإضافي")), None)
     out = {}
     for row in ws.iter_rows(min_row=5, values_only=True):
         sid = row[1]
@@ -143,6 +145,13 @@ def read_section(cfg):
         fin_raw = fin
         if fin is not None and bonus_in != "cancelled":
             fin = fin + adjX
+        # 2027-01-01 extra bonus (e.g. 51150 سعيد +5): added to the final AFTER the grade step-up; kept separate from the normal bonus
+        extra = num(row[ecol]) if ecol is not None and ecol < len(row) else None
+        extra_reason = re.sub(r"\s*\(\d{4}-\d{2}-\d{2}\)\s*$", "", str(row[ercol]).strip()) if ercol is not None and ercol < len(row) and row[ercol] else ""
+        if extra and fin is not None:
+            fin = fin + extra
+        if extra:
+            rec["bonus"] = fmt(extra); rec["bonusReason"] = extra_reason; rec["bonusIn"] = "extra"
         show_res = SHOW_FINAL or bool(cfg.get("show_results"))  # per-section reveal (English 1, Fahad 2026-12-31)
         rec["showResults"] = show_res
         rec["passAt50"] = bool(cfg.get("pass_at_50"))
@@ -156,7 +165,7 @@ def read_section(cfg):
             "items": rec["items"], "itemNames": rec["itemNames"], "itemMax": rec["itemMax"],
             "itemsTotal": rec["itemsTotal"], "part": part.get("value"),
             "work": rec["total"], "final": fmt(fin), "bonus": fmt(bonus),
-            "bonusReason": rec["bonusReason"], "workOrig": fmt(base_total) if cfg.get("bonus_included") else None, "adjW": fmt(adjW - adjW2) if adjW - adjW2 else None, "adjX": fmt(adjX - adjX2) if adjX - adjX2 else None, "adjW2": fmt(adjW2) if adjW2 else None, "adjX2": fmt(adjX2) if adjX2 else None, "finalRaw": fmt(fin_raw), "passAt50": bool(cfg.get("pass_at_50")), "bonusIn": bonus_in, "bonusFinal": fmt(bonus_final), "complete": rec["totalComplete"],
+            "bonusReason": rec["bonusReason"], "workOrig": fmt(base_total) if cfg.get("bonus_included") else None, "adjW": fmt(adjW - adjW2) if adjW - adjW2 else None, "adjX": fmt(adjX - adjX2) if adjX - adjX2 else None, "adjW2": fmt(adjW2) if adjW2 else None, "adjX2": fmt(adjX2) if adjX2 else None, "finalRaw": fmt(fin_raw), "passAt50": bool(cfg.get("pass_at_50")), "bonus2": fmt(extra), "bonus2Reason": extra_reason if extra else "", "bonusIn": bonus_in, "bonusFinal": fmt(bonus_final), "complete": rec["totalComplete"],
         })
         out[sid] = rec
     return out

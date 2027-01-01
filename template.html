@@ -216,9 +216,9 @@ function render(r) {
     return h + '<div class="barred">أنت محروم من هذا المقرر بسبب الغياب، ولا تظهر لك درجات فيه. للاستفسار راجع مدرب المقرر.</div></section>';
   }
 
-  if (r.bonus !== null && r.bonus !== undefined && !r.bonusIn) {
+  if (r.bonus !== null && r.bonus !== undefined && (!r.bonusIn || r.bonusIn === "extra")) {
     h += '<div class="bonus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>'
-      + '<div><b>بونص: ' + r.bonus + (r.bonus === 1 ? ' درجة' : r.bonus === 2 ? ' درجتان' : r.bonus <= 10 ? ' درجات' : ' درجة') + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">' + (r.bonusIn === "work" ? 'مُضاف إلى مجموع أعمال السنة' : r.bonusIn === "final" ? 'أعمال السنة كاملة، فيُضاف إلى الاختبار النهائي' : 'غير مشمول في المجموع حاليًا، ويُضاف لاحقًا') + '</small></div></div>';
+      + '<div><b>بونص: ' + r.bonus + (r.bonus === 1 ? ' درجة' : r.bonus === 2 ? ' درجتان' : r.bonus <= 10 ? ' درجات' : ' درجة') + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">' + (r.bonusIn === "work" ? 'مُضاف إلى مجموع أعمال السنة' : (r.bonusIn === "final" || r.bonusIn === "extra") ? 'أعمال السنة كاملة، فيُضاف إلى الاختبار النهائي' : 'غير مشمول في المجموع حاليًا، ويُضاف لاحقًا') + '</small></div></div>';
   }
   const complete = r.approved !== null && r.approved !== undefined && r.participation.state === "graded"
     && r.items.every(v => v !== null && v !== undefined);
@@ -416,6 +416,7 @@ function openSection(rows0, secId, openId) {
       + ((r.adjW2 || r.adjX2) ? '<div class="bonus"><div><b>نقل التقدير للتالي بأمر أ. فهد</b><small>' + (r.adjW2 ? 'أُضيف ' + r.adjW2 + ' لأعمال السنة. ' : '') + (r.adjX2 ? 'أُضيف ' + r.adjX2 + ' للنهائي.' : '') + '</small></div></div>' : '')
       + ((r.adjW || r.adjX) ? '<div class="bonus"><div><b>رفع المجموع إلى 60 بأمر أ. فهد</b><small>' + (r.adjW ? 'أُضيف ' + r.adjW + ' لأعمال السنة. ' : '') + (r.adjX ? 'أُضيف ' + r.adjX + ' للنهائي (الدرجة الأصلية ' + r.finalRaw + ').' : '') + '</small></div></div>' : '')
       + (r.bonus ? '<div class="bonus"><div><b>بونص: ' + r.bonus + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">' + (r.bonusIn === "cancelled" ? 'مُلغى (المجموع معه أقل من 50)' : r.bonusIn === "work" ? 'مُضاف إلى أعمال السنة' : r.bonusIn === "final" ? 'مُضاف إلى النهائي (أعمال السنة كاملة)' : 'غير مشمول في المجموع') + '</small></div></div>' : '')
+      + (r.bonus2 ? '<div class="bonus"><div><b>بونص إضافي: ' + r.bonus2 + '</b>' + (r.bonus2Reason ? '<small>' + esc(r.bonus2Reason) + '</small>' : '') + '<small class="note">مُضاف إلى النهائي بعد نقل التقدير</small></div></div>' : '')
       + '</section><p class="again"><button type="button" id="iback">→ عودة</button></p>';
     $("iback").addEventListener("click", () => history.back());
     window.scrollTo(0, 0);
