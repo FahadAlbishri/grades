@@ -150,8 +150,6 @@ def read_section(cfg):
         extra_reason = re.sub(r"\s*\(\d{4}-\d{2}-\d{2}\)\s*$", "", str(row[ercol]).strip()) if ercol is not None and ercol < len(row) and row[ercol] else ""
         if extra and fin is not None:
             fin = fin + extra
-        if extra:
-            rec["bonus"] = fmt(extra); rec["bonusReason"] = extra_reason; rec["bonusIn"] = "extra"
         show_res = SHOW_FINAL or bool(cfg.get("show_results"))  # per-section reveal (English 1, Fahad 2026-12-31)
         rec["showResults"] = show_res
         rec["passAt50"] = bool(cfg.get("pass_at_50"))

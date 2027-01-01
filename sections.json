@@ -11,7 +11,8 @@
       "section": "51150",
       "term": "الفصل الأول 1448 (144710)",
       "participation_threshold": 5,
-      "bonus_included": true
+      "bonus_included": true,
+      "show_results": true
     },
     {
       "file": "../51155/English2_51155_Grades.xlsx",
@@ -21,7 +22,8 @@
       "section": "51155",
       "term": "الفصل الأول 1448 (144710)",
       "participation_threshold": 5,
-      "bonus_included": true
+      "bonus_included": true,
+      "show_results": true
     },
     {
       "file": "../51178/English2_51178_Grades.xlsx",
@@ -31,7 +33,8 @@
       "section": "51178",
       "term": "الفصل الأول 1448 (144710)",
       "participation_threshold": 5,
-      "bonus_included": true
+      "bonus_included": true,
+      "show_results": true
     },
     {
       "file": "../51180/English2_51180_Grades.xlsx",
@@ -41,7 +44,8 @@
       "section": "51180",
       "term": "الفصل الأول 1448 (144710)",
       "participation_threshold": 5,
-      "bonus_included": true
+      "bonus_included": true,
+      "show_results": true
     },
     {
       "file": "../51164/English4_51164_Grades.xlsx",
