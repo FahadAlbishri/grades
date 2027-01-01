@@ -158,7 +158,7 @@ tr.dt.hidden{display:none}
   .chip { font:inherit; font-size:.95rem; font-weight:700; background:#fff; color:var(--teal-dark); border:1.5px solid var(--line); border-radius:99px; padding:4px 12px; cursor:pointer; box-shadow:none; }
   .chip.on { background:var(--teal); color:#fff; border-color:var(--teal); } .chip.ga.on { background:#1b5e20; } .chip.gb.on { background:#8bc34a; color:#000; } .chip.gc.on { background:#ffeb3b; color:#000; } .chip.gd.on { background:#ff9800; color:#000; } .chip.gf.on { background:#e53935; }
   .clsb .ctl { margin-bottom:10px; } .clsb select { font:inherit; padding:8px 10px; border:1.5px solid var(--line); border-radius:8px; background:#fff; }
-  .mrow .need { color:#7a4f00; font-weight:600; margin-top:3px; } .mrow i { font-style:normal; font-size:.82rem; border-radius:6px; padding:0 6px; } .mrow i.zt { background:#fde7c8; color:#7a3d00; } .mrow i.nt { background:#eceff1; color:#37474f; } .mrow .bt { color:#8a1f1a; font-weight:700; }
+  .mrow .mneed { color:var(--muted); font-weight:500; margin-top:2px; } .mrow .mneed b { color:var(--ink); } .mrow .mneed b.gp { color:#1b5e20; } .mrow i { font-style:normal; font-size:.82rem; border-radius:6px; padding:0 6px; } .mrow i.zt { background:#fde7c8; color:#7a3d00; } .mrow i.nt { background:#eceff1; color:#37474f; } .mrow .bt { color:#8a1f1a; font-weight:700; }
   .mrow .nums b { font-size:1.2rem; } .mrow .nums .gp { color:#1b5e20; } .mrow .nums small { display:inline; }
   .gl { direction:ltr; unicode-bidi:isolate; }
   table.cmp td:first-child { min-width:120px; }
@@ -169,7 +169,7 @@ tr.dt.hidden{display:none}
   .nv.on { background:var(--teal-dark); color:#fff; border-color:var(--teal-dark); }
   .crumb { margin-top:6px; font-size:.9rem; color:var(--muted); font-weight:600; } .crumb a { color:var(--teal); cursor:pointer; text-decoration:underline; }
   details.more { margin:14px 0 6px; border:1.5px solid var(--line); border-radius:12px; padding:6px 14px; background:#fff; } details.more summary { cursor:pointer; font-weight:700; color:var(--teal-dark); padding:6px 0; }
-  .imp { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; } .imp div { background:var(--teal-light); border-radius:10px; padding:8px 12px; } .imp span { display:block; font-size:.92rem; color:var(--muted); font-weight:600; } .imp b { font-size:1.25rem; direction:ltr; display:inline-block; }
+  .imp { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; } .imp div { background:var(--teal-light); border-radius:10px; padding:8px 12px; } .imp span { display:block; font-size:.92rem; color:var(--muted); font-weight:600; } .imp b { font-size:1.25rem; direction:rtl; display:inline-block; }
   .pb.wide { width:120px; } .pb i.y { background:#f2b01e; } .pb i.r { background:#e53935; }
   .xbar { display:flex; gap:8px; margin:0 0 8px; } .mbar { display:inline-flex; margin-top:8px; border:1.5px solid var(--teal); border-radius:99px; overflow:hidden; } .mb { font:inherit; font-size:.92rem; font-weight:700; background:#fff; color:var(--teal-dark); border:0; padding:5px 14px; cursor:pointer; box-shadow:none; border-radius:0; } .mb.on { background:var(--teal); color:#fff; }
   table.lg { width:100%; font-size:.88rem; min-width:560px; } table.lg th { background:var(--teal-light); padding:5px; } table.lg td { padding:5px; vertical-align:top; border-bottom:1px solid #e3eeec; } table.lg td.n { white-space:nowrap; }
@@ -243,6 +243,7 @@ tr.dt.hidden{display:none}
   .lrow { border-radius: 0; }
   #gs { border-radius: 6px; border: 1px solid var(--line); margin-bottom: 18px; }
   .xbar { margin-bottom: 10px; }
+  .fil select { flex: 1 1 140px; min-width: 0; } .ictl select, .ictl input { border-radius: 6px; } .lnote { background: none; border: 0; padding: 0; color: var(--muted); font-size: .92rem; } .orig { font-size: .9rem; }
 </style>
 </head>
 <body>
@@ -464,7 +465,7 @@ function baNew(r) {
     + '<tr class="tt"><td class="lb">المجموع <small>/100</small></td>' + cell(tb, "bf") + (hasF ? dcell(ta - tb) : '<td class="nil"><b>—</b></td>') + cell(ta, "af") + '</tr>'
     + '<tr class="tt"><td class="lb">التقدير والحالة</td><td class="bf">' + (hasF ? gradeOf(tb, fb, false) + '<br>' + pill(stO) : '—') + '</td><td></td><td class="af">' + (hasF ? gradeOf(ta, fa, r.passAt50) + '<br>' + pill(stN) : '—') + '</td></tr></table>';
   if (hasF && tb !== Math.round((wb + fb) * 100) / 100) h += '<small class="orig">المجموع قبل: ' + (Math.round((wb + fb) * 100) / 100) + ' ← ' + tb + ' بتقريب النصف لأعلى</small>';
-  if (r.passAt50) h += '<small class="orig" style="display:block">إنجليزي 1: النجاح من 50 ولو كان النهائي أقل من 10 (التقدير/الحالة «قبل» بالقاعدة العامة).</small>';
+  if (r.passAt50) h += '<small class="orig" style="display:block">إنجليزي 1: النجاح من 50.</small>';
   if (b.steps.length) {
     h += '<h3 style="margin:14px 0 4px">الزيادات</h3><ul class="inc">' + b.steps.map(st => {
       const parts = [];
@@ -565,7 +566,7 @@ function clsPick(rows) {
   let note = "";
   if (k === "pass" || k === "fail" || k === "nof" || k === "barred") es = es.filter(e => e.st === k);
   else if (k === "top") { const w = es.filter(e => e.t !== null).sort((a, b) => b.t - a.t); const cut = w.length > 10 ? w[9].t : -1; es = w.filter(e => e.t >= cut); if (es.length > 10) note = "يشمل من يساوي صاحب المركز العاشر في المجموع."; }
-  else if (k === "incr") { es = es.filter(e => e.st === "pass" && ev(e.r, "before").st !== "pass"); note = "ناجحون بعد الزيادات وكانوا راسبين قبلها بالقاعدة الأصلية (مجموع 60 ونهائي 10)."; }
+  else if (k === "incr") { es = es.filter(e => e.st === "pass" && ev(e.r, "before").st !== "pass"); note = "ناجحون بعد الزيادات وكانوا راسبين قبلها."; }
   else if (k === "near") { es = es.filter(e => e.st === "fail" && e.t >= 45 && e.t <= 49); note = "راسبون مجموعهم من 45 إلى 49."; }
   else if (k.startsWith("g:")) es = es.filter(e => e.L === k.slice(2) && e.t !== null);
   if (q) es = es.filter(e => (normAr(e.r.name) + " " + e.r.id).includes(q));
@@ -583,19 +584,21 @@ function clsRowHtml(e, k) {
   return '<div class="lrow" data-id="' + r.id + '" data-s="' + esc(r.section) + '"><div class="nm">' + esc(r.name) + '<small>الشعبة ' + esc(r.section) + ' · ' + esc(r.course) + '</small>' + extra + '</div><div class="nums">' + nums + '</div></div>';
 }
 function clsBlock(rows, scopeFixed) {
-  const cs = courseList(rows);
-  let h = '<div class="clsb">';
-  if (!scopeFixed) h += '<div class="ctl"><select id="cscope"><option value="">كل المقررات</option>' + cs.map(c => '<option value="' + esc(c) + '"' + (CLS.c === c ? " selected" : "") + '>' + esc(c) + '</option>').join("") + '</select></div>';
-  h += '<div class="chips" id="ccats">' + CATS.map(([k, l]) => '<button type="button" class="chip' + (CLS.k === k ? " on" : "") + '" data-k="' + k + '">' + l + '</button>').join("") + '</div>'
-    + '<div class="chips" id="cgr"><span class="chl">حسب التقدير:</span>' + LETTERS.map(l => '<button type="button" class="chip g' + LCLS[l] + (CLS.k === "g:" + l ? " on" : "") + '" data-k="g:' + l + '">' + l + '</button>').join("") + '</div>'
-    + '<div class="ctl ictl"><input id="cq" placeholder="بحث بالاسم أو الرقم التدريبي" value="' + esc(CLS.q) + '"><select id="csort"><option value="t"' + (CLS.sort === "t" ? " selected" : "") + '>الترتيب: المجموع</option><option value="name"' + (CLS.sort === "name" ? " selected" : "") + '>الترتيب: الاسم</option><option value="sec"' + (CLS.sort === "sec" ? " selected" : "") + '>الترتيب: الشعبة</option></select></div>'
+  const cs = courseList(rows), isG = CLS.k.startsWith("g:");
+  const opt = (v, l, cur) => '<option value="' + v + '"' + (cur === v ? " selected" : "") + '>' + l + '</option>';
+  let h = '<div class="clsb"><div class="ictl fil">';
+  if (!scopeFixed) h += '<select id="cscope"><option value="">كل المقررات</option>' + cs.map(c => opt(esc(c), esc(c), CLS.c)).join("") + '</select>';
+  h += '<select id="ccat" aria-label="التصنيف">' + (isG ? '<option value="">التصنيف</option>' : "") + CATS.map(([k, l]) => opt(k, l, CLS.k)).join("") + '</select>'
+    + '<select id="cgr" aria-label="التقدير"><option value="">كل التقديرات</option>' + LETTERS.map(l => '<option value="g:' + l + '"' + (CLS.k === "g:" + l ? " selected" : "") + '>' + l + '</option>').join("") + '</select>'
+    + '<select id="csort" aria-label="الترتيب">' + opt("t", "الترتيب: المجموع", CLS.sort) + opt("name", "الترتيب: الاسم", CLS.sort) + opt("sec", "الترتيب: الشعبة", CLS.sort) + '</select></div>'
+    + '<div class="ictl"><input id="cq" placeholder="بحث بالاسم أو الرقم التدريبي" value="' + esc(CLS.q) + '"></div>'
     + exportBar() + '<div id="clist"></div></div>';
   return h;
 }
 function clsDraw(rows) {
   const { es, note } = clsPick(rows);
   const lab = (CATS.find(x => x[0] === CLS.k) || [0, "الدرجة " + CLS.k.slice(2)])[1];
-  $("clist").innerHTML = '<div class="stats"><span>' + esc(lab.replace(/^/, CLS.k.startsWith("g:") ? "التقدير " : "")) + ': ' + es.length + '</span></div>' + (note ? '<div class="lnote">' + note + '</div>' : "")
+  $("clist").innerHTML = '<div class="stats"><span>' + (CLS.k.startsWith("g:") ? 'التقدير <bdi dir="ltr">' + CLS.k.slice(2) + '</bdi>' : esc(lab)) + ': ' + es.length + '</span></div>' + (note ? '<div class="lnote">' + note + '</div>' : "")
     + (es.length ? es.slice(0, CLS.all ? 9999 : 40).map(e => clsRowHtml(e, CLS.k)).join("") : '<p class="orig">لا يوجد.</p>')
     + (es.length > 40 && !CLS.all ? '<button type="button" class="chip" id="cmore">عرض الكل (' + es.length + ')</button>' : "");
   if ($("cmore")) $("cmore").addEventListener("click", () => { CLS.all = true; clsDraw(rows); });
@@ -603,8 +606,8 @@ function clsDraw(rows) {
   try { history.replaceState(Object.assign({}, history.state, { iv: history.state && history.state.iv, cls: Object.assign({}, CLS) }), "", location.href); } catch (e) {}
 }
 function clsBind(rows, scopeFixed) {
-  const redraw = () => { document.querySelectorAll("#ccats .chip, #cgr .chip").forEach(b => b.classList.toggle("on", b.dataset.k === CLS.k)); clsDraw(rows); };
-  document.querySelectorAll("#ccats .chip, #cgr .chip").forEach(b => b.addEventListener("click", () => { CLS.k = b.dataset.k; CLS.all = false; redraw(); }));
+  $("ccat").addEventListener("change", () => { if ($("ccat").value) { CLS.k = $("ccat").value; $("cgr").value = ""; CLS.all = false; clsDraw(rows); } });
+  $("cgr").addEventListener("change", () => { if ($("cgr").value) { CLS.k = $("cgr").value; } else CLS.k = "all"; const cc = $("ccat"); if (CLS.k === "all") { const e = cc.querySelector('option[value=""]'); if (e) e.remove(); cc.value = "all"; } else if (!cc.querySelector('option[value=""]')) { cc.insertAdjacentHTML("afterbegin", '<option value="">التصنيف</option>'); cc.value = ""; } CLS.all = false; clsDraw(rows); });
   $("cq").addEventListener("input", () => { CLS.q = $("cq").value; CLS.all = false; clsDraw(rows); });
   $("csort").addEventListener("change", () => { CLS.sort = $("csort").value; clsDraw(rows); });
   wireExport(() => csvOfEvs(clsPick(rows).es), "تصنيف-المتدربين");
@@ -665,13 +668,13 @@ function missList(rows) {
 function openMiss(rows) {
   document.querySelector("main").classList.add("wide"); window.scrollTo(0, 0);
   const l = missList(rows);
-  let h = '<section class="card"><h1 class="ph">النواقص <small style="font-size:1rem;color:var(--muted);font-weight:500">' + l.length + ' متدربًا ينجحون لو أكملوها</small></h1><div class="lnote">راسبون لهم نهائي، وعندهم كويز أو واجب بصفر، ولو أخذوا درجته كاملة يبلغ مجموعهم 50 فأعلى (فيُرفع إلى 60 حسب القاعدة). الحساب مع بونص +2 لأنه يعود عند بلوغ 50. لا يدخل من رسوبه بسبب النهائي، ولا إنجليزي 4.</div>';
+  let h = '<section class="card"><h1 class="ph">النواقص <small style="font-size:1rem;color:var(--muted);font-weight:500">' + l.length + ' متدربًا ينجحون لو أكملوها</small></h1><div class="lnote">راسبون لهم نهائي وعندهم بند بصفر؛ بدرجته الكاملة يبلغ مجموعهم 50 فأكثر.</div>';
   if (!l.length) h += '<p class="orig">لا يوجد.</p>'; else h += exportBar();
   l.forEach(x => {
     h += '<div class="lrow mrow" data-id="' + x.r.id + '" data-s="' + esc(x.r.section) + '"><div class="nm">' + esc(x.r.name) + '<small>الشعبة ' + esc(x.r.section) + ' · ' + esc(x.r.course) + '</small>'
-      + '<small class="need">ينقصه: ' + x.miss.map(m => esc(m.n) + ' (' + m.m + ')' + (m.z ? ' <i class="zt">سلّم وأخذ 0</i>' : ' <i class="nt">لم يسلّم</i>')).join("، ") + '</small>'
-      + (x.byBonus ? '<small class="bt">لا يصل إلا بالبونص +' + x.bonus + '</small>' : '') + '</div>'
-      + '<div class="nums"><small>الحالي</small> <b>' + x.cur + '</b> ← <small>الممكن</small> <b class="gp">' + x.pot + '</b></div></div>';
+      + '<small class="mneed">ينقصه: ' + x.miss.map(m => esc(m.n) + (m.z ? ' (سلّم وأخذ 0)' : '')).join("، ") + '</small>'
+      + '<small class="mneed">الحالي <b>' + x.cur + '</b> ← الممكن <b class="gp">' + x.pot + '</b>' + (x.byBonus ? ' · بالبونص +' + x.bonus + ' فقط' : '') + '</small></div>'
+      + '</div></div>';
   });
   h += '</section><p class="again"><button type="button" id="cb">→ عودة</button></p>';
   $("result").innerHTML = h;
@@ -695,6 +698,7 @@ function lossHtml(rows) {
   return '<h3 class="sh">أين خسر المتدربون درجاتهم</h3><table class="cmp"><tr><th>البند</th><th>المتوسط</th><th>من الدرجة الكاملة</th></tr>'
     + line("الاختبارات الشهرية", "m", 40) + line("الكويزات والواجب", "q", 10) + line("المشاركة", "p", 10) + line("الاختبار النهائي", "f", 40) + '</table>';
 }
+const ar = (a, b) => '<bdi dir="ltr">' + a + '</bdi> ← <bdi dir="ltr">' + b + '</bdi>';
 function impactHtml(rows) {
   const L = i => LETTERS.indexOf(i);
   let n = 0, pb = 0, pa = 0, flip = 0, moved = 0, sb = 0, sa = 0; const tb = [], ta = [];
@@ -703,8 +707,8 @@ function impactHtml(rows) {
   if (!n) return "";
   const pc = x => Math.round(100 * x / n);
   return '<h3 class="sh">أثر الزيادات</h3><div class="imp"><div><span>نجحوا بسبب الزيادات</span><b>' + flip + '</b></div><div><span>انتقل تقديرهم للأعلى</span><b>' + moved + '</b></div>'
-    + '<div><span>نسبة النجاح قبل ← بعد</span><b>' + pc(pb) + '٪ ← ' + pc(pa) + '٪</b></div><div><span>المتوسط قبل ← بعد</span><b>' + (Math.round(10 * sb / n) / 10) + ' ← ' + (Math.round(10 * sa / n) / 10) + '</b></div><div><span>الوسيط قبل ← بعد</span><b>' + median(tb) + ' ← ' + median(ta) + '</b></div></div>'
-    + '<div class="lnote">«قبل» بالقاعدة الأصلية: مجموع 60 ونهائي 10. العدد المقارَن: ' + n + ' متدربًا لهم نهائي.</div>';
+    + '<div><span>نسبة النجاح قبل ← بعد</span><b>' + ar(pc(pb) + '%', pc(pa) + '%') + '</b></div><div><span>المتوسط قبل ← بعد</span><b>' + ar(Math.round(10 * sb / n) / 10, Math.round(10 * sa / n) / 10) + '</b></div><div><span>الوسيط قبل ← بعد</span><b>' + ar(median(tb), median(ta)) + '</b></div></div>'
+    + '<div class="lnote">«قبل»: بالقاعدة الأصلية. المقارَن: ' + n + ' متدربًا.</div>';
 }
 function downloadCsv(name, head, data) {
   const q = v => '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"';
@@ -723,7 +727,7 @@ function csvOfEvs(es) {
 }
 function modeBar() {
   return '<div class="mbar" role="group" aria-label="الأرقام"><button type="button" class="mb' + (MODE === "after" ? " on" : "") + '" data-m="after">بعد الزيادات</button><button type="button" class="mb' + (MODE === "before" ? " on" : "") + '" data-m="before">قبل الزيادات</button></div>'
-    + (MODE === "before" ? '<div class="lnote">الأرقام قبل الزيادات: بالقاعدة الأصلية (مجموع 60 ونهائي 10).</div>' : "");
+    + (MODE === "before" ? '<div class="lnote">الأرقام قبل الزيادات.</div>' : "");
 }
 const normAr = s => String(s || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
 
