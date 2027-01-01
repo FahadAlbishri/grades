@@ -336,6 +336,10 @@ tr.dt.hidden{display:none}
   html[data-theme=dark] #calc .cadd, html[data-theme=dark] #calc .cdel { background: transparent; }
   html[data-theme=dark] #calc .cadd { color: var(--teal-dark); } html[data-theme=dark] #calc .cdel { color: var(--red); }
   html[data-theme=dark] #calc .cres div { background: var(--teal-light); } html[data-theme=dark] #calc .cres div.big { background: #0e4d45; }
+  #calc .cwarn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber); border-radius: 10px; padding: 10px 12px; font-weight: 700; font-size: .95rem; line-height: 1.6; margin: 0 0 6px; }
+  #calc .cres .cwarn { background: var(--amber-bg); color: var(--amber); }
+  #calc .g2 { align-items: end; }
+  #calc .g2 .fl label { min-height: 2.6em; display: flex; align-items: flex-end; }
   @media print { #calc { display: none !important; } }
 </style>
 </head>
@@ -422,9 +426,10 @@ function partCell(p) {
     + '<div class="fl"><label>الدرجة</label><select class="cgr">' + opts + "</select></div></div></div>";
   const c = $("calc");
   c.innerHTML = '<h1>حاسبة المعدل التراكمي</h1><p class="cnote">احسب معدلك الفصلي والتراكمي المتوقع. ما تكتبه يبقى في جهازك ولا يُرسل لأي جهة.</p>'
+    + '<div class="cwarn">هذه الحاسبة تقديرية وليست دقيقة تمامًا، وقد يختلف الناتج عن معدلك الفعلي في رايات. المعتمد هو ما يظهر في رايات.</div>'
     + '<div class="csec">1. الفصول السابقة</div>'
     + '<label class="ck"><input type="checkbox" id="cFirst"> أنا في الفصل التدريبي الأول</label>'
-    + '<div class="g2" id="cPrev"><div class="fl"><label for="cPH">الساعات السابقة</label><input type="number" id="cPH" inputmode="decimal" min="0" step="any" placeholder="إجمالي الساعات"></div>'
+    + '<div class="g2" id="cPrev"><div class="fl"><label for="cPH">الساعات السابقة</label><input type="number" id="cPH" inputmode="decimal" min="0" step="any" placeholder="مثال: 60"></div>'
     + '<div class="fl"><label for="cPG">المعدل التراكمي السابق (من 5)</label><input type="number" id="cPG" inputmode="decimal" min="0" max="5" step="0.01" placeholder="مثال: 3.85"></div></div>'
     + '<div class="csec">2. مقررات هذا الفصل</div><div id="cList">' + courseHtml(1) + '</div>'
     + '<button type="button" class="cadd" id="cAdd">+ إضافة مادة</button>'
@@ -460,6 +465,7 @@ function partCell(p) {
     res.innerHTML = box("وحدات الفصل", fmt(hrs, Number.isInteger(hrs) ? 0 : 2)) + box("نقاط الفصل", fmt(pts, 1))
       + box("المعدل الفصلي المتوقع", fmt(term, 2)) + box("إجمالي الوحدات", fmt(tot, Number.isInteger(tot) ? 0 : 2))
       + box("المعدل التراكمي المتوقع", fmt(cum, 2), "big") + '<div class="big"><small>التقدير العام</small><b>' + rating(cum) + "</b></div>";
+    res.insertAdjacentHTML("beforeend", '<div class="cwarn wide" style="grid-column:1/-1">هذه الحاسبة تقديرية وليست دقيقة تمامًا، وقد يختلف الناتج عن معدلك الفعلي في رايات. المعتمد هو ما يظهر في رايات.</div>');
   }
   function renum() { list.querySelectorAll(".cn").forEach((e, i) => e.textContent = "المادة " + (i + 1)); }
   c.addEventListener("input", calc); c.addEventListener("change", calc);
