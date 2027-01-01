@@ -40,7 +40,8 @@
       "code": "انجل 102",
       "section": "51180",
       "term": "الفصل الأول 1448 (144710)",
-      "participation_threshold": 5
+      "participation_threshold": 5,
+      "bonus_included": true
     },
     {
       "file": "../51164/English4_51164_Grades.xlsx",
