@@ -142,6 +142,27 @@
 .xp{width:1.7rem;height:1.7rem;border-radius:50%;border:1px solid #0b6b6b;background:#fff;color:#0b6b6b;font-weight:700;cursor:pointer;line-height:1}
 tr.dt td{background:#f3f8f8;font-size:.95rem}
 tr.dt.hidden{display:none}
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:0 0 10px; }
+  .tile { display:flex; flex-direction:column; gap:2px; align-items:flex-start; text-align:right; font:inherit; background:var(--teal-light); color:var(--teal-dark); border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; cursor:pointer; box-shadow:none; }
+  .tile span { font-size:.95rem; font-weight:600; } .tile b { font-size:1.9rem; line-height:1.2; font-variant-numeric:tabular-nums; } .tile b small { font-size:.95rem; font-weight:700; }
+  .tile.g { background:#e3f4e4; color:#1b5e20; border-color:#9ccc9c; } .tile.r { background:var(--red-bg); color:var(--red); border-color:#e7a4a0; } .tile.y { background:#fff3cd; color:#7a4f00; border-color:#f2c14e; } .tile.avg { cursor:default; background:#fff; }
+  .sh { margin:18px 0 8px; font-size:1.1rem; color:var(--teal-dark); border-bottom:2px solid var(--teal); padding-bottom:4px; }
+  .dist { display:grid; gap:4px; } .drow { display:flex; align-items:center; gap:8px; width:100%; font:inherit; background:none; border:0; padding:2px 0; cursor:pointer; color:inherit; box-shadow:none; }
+  .drow:hover { background:#f1faf8; } .dl { min-width:3.2em; } .db { flex:1; background:#eef4f3; border-radius:6px; height:20px; overflow:hidden; } .db i { display:block; height:100%; border-radius:6px; min-width:2px; }
+  .db i.a { background:#1b5e20; } .db i.b { background:#8bc34a; } .db i.c { background:#ffeb3b; } .db i.d { background:#ff9800; } .db i.f { background:#e53935; } .dn { min-width:2.4em; text-align:left; font-weight:800; direction:ltr; font-variant-numeric:tabular-nums; }
+  table.cmp { width:100%; font-size:.95rem; } table.cmp th { background:var(--teal-light); color:var(--teal-dark); padding:6px; font-size:.88rem; } table.cmp td { padding:7px 6px; } table.cmp small { display:block; color:#5b6f6c; font-weight:400; } table.cmp td.n { text-align:center; } table.cmp tr.cr { cursor:pointer; } table.cmp tr.cr:hover td { background:#f1faf8; }
+  .pb { display:inline-block; width:90px; height:12px; background:#eef4f3; border-radius:6px; overflow:hidden; vertical-align:middle; } .pb i { display:block; height:100%; background:#2e7d32; }
+  .lbtn.lc { background:var(--teal-light); border:2px solid var(--teal); color:var(--teal-dark); } .lbtn.lm { background:#e3f4e4; border:2px solid #2e7d32; color:#1b5e20; }
+  .lbtns { grid-template-columns:repeat(auto-fit,minmax(240px,1fr)) !important; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; align-items:center; } .chl { font-weight:700; color:var(--muted); font-size:.95rem; }
+  .chip { font:inherit; font-size:.95rem; font-weight:700; background:#fff; color:var(--teal-dark); border:1.5px solid var(--line); border-radius:99px; padding:4px 12px; cursor:pointer; box-shadow:none; }
+  .chip.on { background:var(--teal); color:#fff; border-color:var(--teal); } .chip.ga.on { background:#1b5e20; } .chip.gb.on { background:#8bc34a; color:#000; } .chip.gc.on { background:#ffeb3b; color:#000; } .chip.gd.on { background:#ff9800; color:#000; } .chip.gf.on { background:#e53935; }
+  .clsb .ctl { margin-bottom:10px; } .clsb select { font:inherit; padding:8px 10px; border:1.5px solid var(--line); border-radius:8px; background:#fff; }
+  .mrow .need { color:#7a4f00; font-weight:600; margin-top:3px; } .mrow i { font-style:normal; font-size:.82rem; border-radius:6px; padding:0 6px; } .mrow i.zt { background:#fde7c8; color:#7a3d00; } .mrow i.nt { background:#eceff1; color:#37474f; } .mrow .bt { color:#8a1f1a; font-weight:700; }
+  .mrow .nums b { font-size:1.2rem; } .mrow .nums .gp { color:#1b5e20; } .mrow .nums small { display:inline; }
+  .gl { direction:ltr; unicode-bidi:isolate; }
+  table.cmp td:first-child { min-width:120px; }
+  @media (max-width:600px) { .pb { width:44px; } table.cmp th, table.cmp td { padding:6px 3px; } table.cmp { font-size:.9rem; } }
 </style>
 </head>
 <body>
@@ -361,40 +382,196 @@ function finalState(r) {
   const t = tot100(r);
   return (r.passAt50 ? t >= 50 : (r.final >= 10 && t >= 60)) ? ["ناجح", "g"] : ["راسب", "r"];
 }
-function instLists(rows, kind) {
+// ---------- لوحة المدرب: كل المقررات / صفحة المقرر / التصنيفات / ينجحون لو أكملوا النواقص (Fahad 2027-01-01) ----------
+let MODE = "after"; // "after" = بعد الزيادات (الافتراضي) | "before" = قبلها بالقاعدة الأصلية (مجموع 60 ونهائي 10)
+const LETTERS = ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F"];
+const LCLS = { "A+": "a", "A": "a", "B+": "b", "B": "b", "C+": "c", "C": "c", "D+": "d", "D": "d", "F": "f" };
+const lbadge = L => L ? '<span class="gl ' + LCLS[L] + '">' + L + '</span>' : "";
+const isN = v => v === null || v === undefined;
+// تقييم صف واحد: st = pass | fail | nof | inc | barred | nh (النهائي لم يُجرَ لهذا المقرر)
+function ev(r, mode) {
+  mode = mode || MODE;
+  if (r.barred) return { r, st: "barred", t: null, fin: null, work: null, L: null };
+  const b = r.ba; let work = r.work, fin = r.final, p = r.passAt50;
+  if (b) { if (mode === "before") { work = b.wb; fin = b.fb; p = false; } else { work = b.wa; fin = b.fa; } }
+  const held = r.finalHeld !== false;
+  const has = held && !isN(fin) && !isN(work);
+  const t = has ? Math.min(100, Math.ceil(Math.round((work + fin) * 100) / 100)) : null;
+  let st;
+  if (!held) st = "nh";
+  else if (isN(fin)) st = "nof";
+  else if (!has || !r.complete) st = "inc";
+  else st = (p ? t >= 50 : (fin >= 10 && t >= 60)) ? "pass" : "fail";
+  let L = null;
+  if (t !== null) L = (!p && fin < 10) ? "F" : GR.find(x => t >= x[0])[1];
+  return { r, st, t, fin, work, L };
+}
+function stats(rows) {
+  const s = { n: 0, barred: 0, nof: 0, pass: 0, fail: 0, inc: 0, nh: 0, sum: 0, cnt: 0, dist: {}, wsum: 0, wcnt: 0 };
+  LETTERS.forEach(l => s.dist[l] = 0);
+  rows.forEach(r => {
+    const e = ev(r);
+    if (e.st === "barred") { s.barred++; return; }
+    if (e.st === "nh") { s.nh++; if (!isN(r.work)) { s.wsum += r.work; s.wcnt++; } return; }
+    s[e.st]++;
+    if (e.t !== null) { s.sum += e.t; s.cnt++; s.dist[e.L]++; }
+  });
+  s.n = s.barred + s.nof + s.pass + s.fail + s.inc;
+  s.tested = s.pass + s.fail;
+  s.pct = s.tested ? Math.round(100 * s.pass / s.tested) : null;
+  s.avg = s.cnt ? Math.round(10 * s.sum / s.cnt) / 10 : null;
+  s.wavg = s.wcnt ? Math.round(10 * s.wsum / s.wcnt) / 10 : null;
+  return s;
+}
+const courseList = rows => [...new Set(rows.map(r => r.course))].sort();
+const rowsOf = (rows, c) => c ? rows.filter(r => r.course === c) : rows;
+function tilesHtml(s, c) {
+  const t = (k, label, val, cls) => '<button type="button" class="tile ' + (cls || "") + '" data-c="' + esc(c || "") + '" data-k="' + k + '"><span>' + label + '</span><b>' + val + '</b></button>';
+  return '<div class="tiles">' + t("all", "المتدربون", s.n, "") + t("pass", "الناجحون", s.pass + (s.pct !== null ? ' <small>' + s.pct + '٪</small>' : ""), "g")
+    + t("fail", "الراسبون", s.fail, "r") + t("nof", "لم يختبروا", s.nof, "y") + t("barred", "المحرومون", s.barred, "")
+    + '<div class="tile avg"><span>متوسط المجموع</span><b>' + (s.avg === null ? "—" : s.avg) + '<small>/100</small></b></div></div>';
+}
+function distHtml(s, c) {
+  const mx = Math.max(1, ...LETTERS.map(l => s.dist[l]));
+  return '<h3 class="sh">توزيع التقديرات</h3><div class="dist">' + LETTERS.map(l =>
+    '<button type="button" class="drow" data-c="' + esc(c || "") + '" data-k="g:' + l + '"><span class="dl">' + lbadge(l) + '</span><span class="db"><i class="' + LCLS[l] + '" style="width:' + Math.round(100 * s.dist[l] / mx) + '%"></i></span><span class="dn">' + s.dist[l] + '</span></button>').join("") + '</div>';
+}
+function cmpHtml(rows, by) { // مقارنة: by = "course" أو "section"
+  const keys = by === "course" ? courseList(rows) : [...new Set(rows.map(r => r.section))];
+  let h = '<h3 class="sh">' + (by === "course" ? "مقارنة المقررات" : "مقارنة الشعب") + '</h3><table class="cmp"><tr><th></th><th>المختبرون</th><th>نسبة النجاح</th><th>المتوسط</th></tr>';
+  keys.forEach(k => {
+    const rs = rows.filter(r => (by === "course" ? r.course : r.section) === k), s = stats(rs);
+    const attr = by === "course" ? 'data-course="' + esc(k) + '"' : 'data-sec="' + esc(k) + '"';
+    h += '<tr class="cr" ' + attr + '><td><b>' + esc(by === "course" ? k : "الشعبة " + k) + '</b><small>' + rs.length + ' متدرب</small></td>';
+    if (!s.tested) h += '<td colspan="3" class="wait">النهائي لم يُجرَ بعد' + (s.wavg !== null ? ' · متوسط أعمال السنة ' + s.wavg + '/60' : '') + '</td></tr>';
+    else h += '<td class="n">' + s.tested + '</td><td><span class="pb"><i style="width:' + s.pct + '%"></i></span> <b>' + s.pct + '٪</b></td><td class="n"><b>' + s.avg + '</b></td></tr>';
+  });
+  return h + '</table>';
+}
+// ---- التصنيفات ----
+const CATS = [["all", "الكل"], ["pass", "الناجحون"], ["fail", "الراسبون"], ["nof", "لم يختبروا"], ["barred", "المحرومون"], ["top", "الأوائل (أعلى 10)"], ["incr", "نجحوا بالزيادات فقط"], ["near", "القريبون من النجاح (45–49)"]];
+let CLS = { c: "", k: "all", sort: "t", q: "" };
+function clsPick(rows) {
+  const { c, k, sort } = CLS, q = normAr(CLS.q);
+  let es = rowsOf(rows, c).map(r => ev(r));
+  let note = "";
+  if (k === "pass" || k === "fail" || k === "nof" || k === "barred") es = es.filter(e => e.st === k);
+  else if (k === "top") { const w = es.filter(e => e.t !== null).sort((a, b) => b.t - a.t); const cut = w.length > 10 ? w[9].t : -1; es = w.filter(e => e.t >= cut); if (es.length > 10) note = "يشمل من يساوي صاحب المركز العاشر في المجموع."; }
+  else if (k === "incr") { es = es.filter(e => e.st === "pass" && ev(e.r, "before").st !== "pass"); note = "ناجحون بعد الزيادات وكانوا راسبين قبلها بالقاعدة الأصلية (مجموع 60 ونهائي 10)."; }
+  else if (k === "near") { es = es.filter(e => e.st === "fail" && e.t >= 45 && e.t <= 49); note = "راسبون مجموعهم من 45 إلى 49."; }
+  else if (k.startsWith("g:")) es = es.filter(e => e.L === k.slice(2) && e.t !== null);
+  if (q) es = es.filter(e => (normAr(e.r.name) + " " + e.r.id).includes(q));
+  const byName = (a, b) => a.r.name.localeCompare(b.r.name, "ar");
+  es.sort(sort === "name" ? byName : sort === "sec" ? (a, b) => (a.r.section.localeCompare(b.r.section) || byName(a, b)) : (a, b) => ((isN(b.t) ? -1 : b.t) - (isN(a.t) ? -1 : a.t)) || byName(a, b));
+  return { es, note };
+}
+function clsRowHtml(e, k) {
+  const r = e.r; let nums;
+  if (e.st === "barred") nums = '<span class="pill r">محروم</span>';
+  else if (e.t !== null) nums = '<b>' + e.t + '</b> ' + lbadge(e.L) + ' <span class="pill ' + (e.st === "pass" ? "g" : e.st === "fail" ? "r" : "w") + '">' + (e.st === "pass" ? "ناجح" : e.st === "fail" ? "راسب" : "ناقصة") + '</span>';
+  else nums = '<span class="wait">' + (isN(r.work) ? "—" : "أعمال " + r.work + "/60") + (e.st === "nof" ? " · بانتظار النهائي" : e.st === "nh" ? " · النهائي لم يُجرَ" : "") + '</span>';
+  let extra = "";
+  if (k === "incr") { const b = ev(r, "before"); extra = '<small class="orig">قبل: ' + b.t + ' (' + b.L + ') ← بعد: ' + e.t + ' (' + e.L + ')</small>'; }
+  return '<div class="lrow" data-id="' + r.id + '" data-s="' + esc(r.section) + '"><div class="nm">' + esc(r.name) + '<small>الشعبة ' + esc(r.section) + ' · ' + esc(r.course) + '</small>' + extra + '</div><div class="nums">' + nums + '</div></div>';
+}
+function clsBlock(rows, scopeFixed) {
+  const cs = courseList(rows);
+  let h = '<div class="clsb">';
+  if (!scopeFixed) h += '<div class="ctl"><select id="cscope"><option value="">كل المقررات</option>' + cs.map(c => '<option value="' + esc(c) + '"' + (CLS.c === c ? " selected" : "") + '>' + esc(c) + '</option>').join("") + '</select></div>';
+  h += '<div class="chips" id="ccats">' + CATS.map(([k, l]) => '<button type="button" class="chip' + (CLS.k === k ? " on" : "") + '" data-k="' + k + '">' + l + '</button>').join("") + '</div>'
+    + '<div class="chips" id="cgr"><span class="chl">حسب التقدير:</span>' + LETTERS.map(l => '<button type="button" class="chip g' + LCLS[l] + (CLS.k === "g:" + l ? " on" : "") + '" data-k="g:' + l + '">' + l + '</button>').join("") + '</div>'
+    + '<div class="ctl ictl"><input id="cq" placeholder="بحث بالاسم أو الرقم التدريبي" value="' + esc(CLS.q) + '"><select id="csort"><option value="t"' + (CLS.sort === "t" ? " selected" : "") + '>الترتيب: المجموع</option><option value="name"' + (CLS.sort === "name" ? " selected" : "") + '>الترتيب: الاسم</option><option value="sec"' + (CLS.sort === "sec" ? " selected" : "") + '>الترتيب: الشعبة</option></select></div>'
+    + '<div id="clist"></div></div>';
+  return h;
+}
+function clsDraw(rows) {
+  const { es, note } = clsPick(rows);
+  const lab = (CATS.find(x => x[0] === CLS.k) || [0, "الدرجة " + CLS.k.slice(2)])[1];
+  $("clist").innerHTML = '<div class="stats"><span>' + esc(lab.replace(/^/, CLS.k.startsWith("g:") ? "التقدير " : "")) + ': ' + es.length + '</span></div>' + (note ? '<div class="lnote">' + note + '</div>' : "")
+    + (es.length ? es.slice(0, CLS.all ? 9999 : 40).map(e => clsRowHtml(e, CLS.k)).join("") : '<p class="orig">لا يوجد.</p>')
+    + (es.length > 40 && !CLS.all ? '<button type="button" class="chip" id="cmore">عرض الكل (' + es.length + ')</button>' : "");
+  if ($("cmore")) $("cmore").addEventListener("click", () => { CLS.all = true; clsDraw(rows); });
+  $("clist").querySelectorAll(".lrow").forEach(el => el.addEventListener("click", () => { instGo({ iv: "det", s: el.dataset.s, id: el.dataset.id }); openSection(rows, el.dataset.s, el.dataset.id); }));
+  try { history.replaceState(Object.assign({}, history.state, { iv: history.state && history.state.iv, cls: Object.assign({}, CLS) }), "", location.href); } catch (e) {}
+}
+function clsBind(rows, scopeFixed) {
+  const redraw = () => { document.querySelectorAll("#ccats .chip, #cgr .chip").forEach(b => b.classList.toggle("on", b.dataset.k === CLS.k)); clsDraw(rows); };
+  document.querySelectorAll("#ccats .chip, #cgr .chip").forEach(b => b.addEventListener("click", () => { CLS.k = b.dataset.k; CLS.all = false; redraw(); }));
+  $("cq").addEventListener("input", () => { CLS.q = $("cq").value; CLS.all = false; clsDraw(rows); });
+  $("csort").addEventListener("change", () => { CLS.sort = $("csort").value; clsDraw(rows); });
+  if (!scopeFixed) $("cscope").addEventListener("change", () => { CLS.c = $("cscope").value; clsDraw(rows); });
+  clsDraw(rows);
+}
+function wireSummary(rows, c) { // أزرار الأرقام والتقديرات تفتح التصنيف
+  $("result").querySelectorAll(".tile[data-k], .drow").forEach(b => b.addEventListener("click", () => { CLS = { c: b.dataset.c || "", k: b.dataset.k, sort: "t", q: "" }; instGo({ iv: "cls", cls: Object.assign({}, CLS) }); openCls(rows); }));
+}
+function openCls(rows, st) {
+  if (st && st.cls) CLS = Object.assign({}, st.cls);
   document.querySelector("main").classList.add("wide"); window.scrollTo(0, 0);
-  const has = r => r.final !== null && r.final !== undefined && r.work !== null && r.work !== undefined;
-  const fails = rows.filter(r => !r.barred && r.final !== null && r.final !== undefined && finalState(r)[0] === "راسب");
-  const nof = rows.filter(r => !r.barred && r.finalHeld !== false && (r.final === null || r.final === undefined));
-  const barred = rows.filter(r => r.barred && r.finalHeld !== false);
-  const notHeld = [...new Set(rows.filter(r => r.finalHeld === false).map(r => r.section))];
-  const list = kind === "fail" ? fails : nof;
-  const groups = [];
-  list.forEach(r => { let g = groups.find(x => x.s === r.section); if (!g) { g = { s: r.section, c: r.course, l: [] }; groups.push(g); } g.l.push(r); });
-  const line = (r, withFinal) => '<div class="lrow" data-id="' + r.id + '" data-s="' + esc(r.section) + '"><div class="nm">' + esc(r.name) + '<small>' + r.id + '</small></div><div class="nums">' + (r.barred ? 'محروم' : withFinal ? 'أعمال ' + nv(r.work) + ' · نهائي ' + nv(r.final) + ' · <b>' + (has(r) ? tot100(r) : "—") + '</b> ' + (has(r) ? gradeOf(tot100(r), r.final, r.passAt50) : "") : 'أعمال ' + nv(r.work) + '/60') + '</div></div>';
-  let h = '<section class="card"><h2 style="margin:0 0 6px">' + (kind === "fail" ? 'قائمة الراسبين (' + list.length + ')' : 'لم يختبروا النهائي (' + list.length + ')') + '</h2>'
-    + (kind === "fail" ? '<div class="lnote">كل من له نهائي وحالته بعد الزيادات راسب، من كل المقررات.</div>' : '<div class="lnote">المقيّدون غير المحرومين الذين خانة نهائيهم فارغة، في الشعب التي أُجري اختبارها.' + (notHeld.length ? '<br>لا تشمل الشعبة ' + notHeld.map(esc).join("، ") + ': اختبارها النهائي لم يحن موعده بعد.' : '') + '</div>');
-  if (!list.length) h += '<p class="orig">لا يوجد.</p>';
-  groups.forEach(g => { h += '<h3 class="lgrp">' + esc(g.c) + ' · الشعبة ' + esc(g.s) + ' (' + g.l.length + ')</h3>' + g.l.map(r => line(r, kind === "fail")).join(""); });
-  if (kind !== "fail" && barred.length) {
-    h += '<h3 class="lgrp" style="color:#8a1f1a">المحرومون (' + barred.length + ') — غير محسوبين أعلاه</h3>';
-    const bg = []; barred.forEach(r => { let g = bg.find(x => x.s === r.section); if (!g) { g = { s: r.section, c: r.course, l: [] }; bg.push(g); } g.l.push(r); });
-    bg.forEach(g => { h += '<div class="lnote">' + esc(g.c) + ' · الشعبة ' + esc(g.s) + ' (' + g.l.length + ')</div>' + g.l.map(r => line(r, false)).join(""); });
-  }
-  h += '</section><p class="again"><button type="button" id="lback">→ عودة</button></p>';
+  $("result").innerHTML = '<section class="card"><h2 style="margin:0 0 10px">التصنيفات</h2>' + clsBlock(rows, false) + '</section><p class="again"><button type="button" id="cb">→ عودة</button></p>';
+  $("cb").addEventListener("click", () => history.back());
+  clsBind(rows, false);
+}
+function openCourse(rows, c, st) {
+  document.querySelector("main").classList.add("wide"); window.scrollTo(0, 0);
+  const rs = rowsOf(rows, c), s = stats(rs), secs = [...new Set(rs.map(r => r.section))];
+  if (st && st.cls) CLS = Object.assign({}, st.cls); else CLS = { c, k: "all", sort: "t", q: "" };
+  CLS.c = c;
+  let h = '<section class="card"><h2 style="margin:0 0 10px">' + esc(c) + '</h2>';
+  if (s.tested || s.nof || s.pass) h += tilesHtml(s, c) + distHtml(s, c); else h += '<div class="lnote">النهائي لم يُجرَ بعد لهذا المقرر؛ المعروض أعمال السنة فقط' + (s.wavg !== null ? ' (المتوسط ' + s.wavg + '/60)' : '') + '.</div>';
+  h += '<h3 class="sh">الشعب</h3><div class="sgrid">' + secs.map(id => { const l = rs.filter(r => r.section === id), ss = stats(l);
+      return '<button type="button" class="sbox" data-s="' + esc(id) + '"><b>' + esc(id) + '</b><span>' + l.length + ' متدرب</span><small>' + (ss.tested ? 'نجاح ' + ss.pct + '٪ · متوسط ' + ss.avg : 'لم يُختبر') + '</small></button>'; }).join("") + '</div>'
+    + (secs.length > 1 && s.tested ? cmpHtml(rs, "section") : "")
+    + '<h3 class="sh">كل متدربي المقرر</h3>' + clsBlock(rs, true) + '</section><p class="again"><button type="button" id="cb">→ عودة</button></p>';
   $("result").innerHTML = h;
-  $("lback").addEventListener("click", () => history.back());
+  $("cb").addEventListener("click", () => history.back());
+  $("result").querySelectorAll(".sbox").forEach(b => b.addEventListener("click", () => { instGo({ iv: "sec", s: b.dataset.s }); openSection(rows, b.dataset.s); }));
+  $("result").querySelectorAll(".cr[data-sec]").forEach(b => b.addEventListener("click", () => { instGo({ iv: "sec", s: b.dataset.sec }); openSection(rows, b.dataset.sec); }));
+  wireSummary(rows, c);
+  clsBind(rs, true);
+}
+// ---- ينجحون لو أكملوا النواقص ----
+function missList(rows) {
+  const out = [];
+  rows.forEach(r => {
+    if (r.barred || r.finalHeld === false || !r.ba || isN(r.ba.fb)) return;
+    const e = ev(r, "after"); if (e.st !== "fail") return;
+    const b = r.ba, names = r.itemNames || ["كويز 1", "كويز 2", "كويز 3", "كويز 4", "واجب الكتابة"], mx = r.itemMax || r.items.map(() => 2);
+    if (!r.passAt50 && b.fb < 10) return; // الرسوب بسبب النهائي لا تعالجه الكويزات
+    const miss = []; r.items.forEach((v, i) => { if (v === 0) miss.push({ n: names[i], m: mx[i], z: r.subs && r.subs[i] === "Z" }); });
+    if (!miss.length) return;
+    const add = miss.reduce((a, x) => a + x.m, 0), bonus = r.bonus || 0;
+    const T = w => Math.min(100, Math.ceil(Math.round((Math.min(60, w) + b.fb) * 100) / 100));
+    const t1 = T(b.wb + add), t2 = T(b.wb + add + bonus);
+    // البونص يعود عند بلوغ 50 فيُحسب في الممكن؛ byBonus = لا يبلغ 50 إلا به
+    if (t2 >= 50) out.push({ r, cur: e.t, pot: t2, miss, add, byBonus: t1 < 50, bonus });
+  });
+  return out.sort((a, b) => b.pot - a.pot);
+}
+function openMiss(rows) {
+  document.querySelector("main").classList.add("wide"); window.scrollTo(0, 0);
+  const l = missList(rows);
+  let h = '<section class="card"><h2 style="margin:0 0 6px">ينجحون لو أكملوا النواقص (' + l.length + ')</h2><div class="lnote">راسبون لهم نهائي، وعندهم كويز أو واجب بصفر، ولو أخذوا درجته كاملة يبلغ مجموعهم 50 فأعلى (فيُرفع إلى 60 حسب القاعدة). الحساب مع بونص +2 لأنه يعود عند بلوغ 50. لا يدخل من رسوبه بسبب النهائي، ولا إنجليزي 4.</div>';
+  if (!l.length) h += '<p class="orig">لا يوجد.</p>';
+  l.forEach(x => {
+    h += '<div class="lrow mrow" data-id="' + x.r.id + '" data-s="' + esc(x.r.section) + '"><div class="nm">' + esc(x.r.name) + '<small>الشعبة ' + esc(x.r.section) + ' · ' + esc(x.r.course) + '</small>'
+      + '<small class="need">ينقصه: ' + x.miss.map(m => esc(m.n) + ' (' + m.m + ')' + (m.z ? ' <i class="zt">سلّم وأخذ 0</i>' : ' <i class="nt">لم يسلّم</i>')).join("، ") + '</small>'
+      + (x.byBonus ? '<small class="bt">لا يصل إلا بالبونص +' + x.bonus + '</small>' : '') + '</div>'
+      + '<div class="nums"><small>الحالي</small> <b>' + x.cur + '</b> ← <small>الممكن</small> <b class="gp">' + x.pot + '</b></div></div>';
+  });
+  h += '</section><p class="again"><button type="button" id="cb">→ عودة</button></p>';
+  $("result").innerHTML = h;
+  $("cb").addEventListener("click", () => history.back());
   $("result").querySelectorAll(".lrow").forEach(el => el.addEventListener("click", () => { instGo({ iv: "det", s: el.dataset.s, id: el.dataset.id }); openSection(rows, el.dataset.s, el.dataset.id); }));
 }
-function instCounts(rows) {
-  return { fail: rows.filter(r => !r.barred && r.final !== null && r.final !== undefined && finalState(r)[0] === "راسب").length,
-           nof: rows.filter(r => !r.barred && r.finalHeld !== false && (r.final === null || r.final === undefined)).length };
-}
+const normAr = s => String(s || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
 let INST_ROWS = null;
 function instGo(st) { try { history.pushState(st, "", location.href); } catch (e) {} }
 function instRender(st) {
   if (st.iv === "secs") showInstructor(INST_ROWS, true);
-  else if (st.iv === "list") instLists(INST_ROWS, st.k);
+  else if (st.iv === "cls") openCls(INST_ROWS, st);
+  else if (st.iv === "course") openCourse(INST_ROWS, st.c, st);
+  else if (st.iv === "miss") openMiss(INST_ROWS);
   else openSection(INST_ROWS, st.s, st.id);
 }
 window.addEventListener("popstate", (e) => {
@@ -407,16 +584,24 @@ function showInstructor(rows, noPush) {
   document.querySelector("main").classList.add("wide");
   $("login").classList.add("hidden");
   window.scrollTo(0, 0);
-  const secs = [];
-  rows.forEach(r => { if (!secs.find(s => s.id === r.section)) secs.push({ id: r.section, course: r.course }); });
-  $("result").innerHTML = '<section class="card"><input id="gs" placeholder="بحث بالاسم أو جزء منه أو الرقم التدريبي (كل الشعب)" autocomplete="off"><ul class="gres hidden" id="gres"></ul>'+ (function(){ const c = instCounts(rows); return '<div class="lbtns"><button type="button" class="lbtn lf" data-k="fail">قائمة الراسبين <b>' + c.fail + '</b></button><button type="button" class="lbtn ln" data-k="nof">لم يختبروا النهائي <b>' + c.nof + '</b></button></div>'; })() + '<h2 style="margin:0 0 10px">الشعب</h2><div class="sgrid">'
-    + secs.map(s => { const l = rows.filter(r => r.section === s.id);
-      return '<button type="button" class="sbox" data-s="' + esc(s.id) + '"><b>' + esc(s.id) + '</b><span>' + esc(s.course) + '</span><small>' + l.length + ' متدرب</small></button>'; }).join("")
+  const s = stats(rows), ml = missList(rows).length, cs = courseList(rows);
+  let h = '<section class="card"><input id="gs" placeholder="بحث بالاسم أو جزء منه أو الرقم التدريبي (كل الشعب)" autocomplete="off"><ul class="gres hidden" id="gres"></ul>'
+    + '<h2 style="margin:0 0 10px">كل المقررات</h2>' + tilesHtml(s, "")
+    + '<div class="lnote">الإحصاءات للمقررات التي أُجري نهائيها' + (s.nh ? ' (إنجليزي 4 لم يُختبر بعد، وهو غير محسوب)' : '') + '.</div>'
+    + distHtml(s, "") + cmpHtml(rows, "course")
+    + '<div class="lbtns" style="margin-top:16px"><button type="button" class="lbtn lc" data-go="cls">التصنيفات</button>'
+    + '<button type="button" class="lbtn lm" data-go="miss">ينجحون لو أكملوا النواقص <b>' + ml + '</b></button></div>'
+    + '<h3 class="sh">المقررات</h3><div class="sgrid">' + cs.map(c => { const l = rows.filter(r => r.course === c), ss = stats(l);
+      return '<button type="button" class="sbox" data-course="' + esc(c) + '"><b>' + esc(c) + '</b><span>' + l.length + ' متدرب · ' + new Set(l.map(r => r.section)).size + ' شعب</span><small>' + (ss.tested ? 'نجاح ' + ss.pct + '٪ · متوسط ' + ss.avg : 'لم يُختبر بعد') + '</small></button>'; }).join("")
     + '</div></section><p class="again"><button type="button" id="iout">→ عودة</button></p>';
-  $("result").querySelectorAll(".lbtn").forEach(b => b.addEventListener("click", () => { instGo({ iv: "list", k: b.dataset.k }); instLists(rows, b.dataset.k); }));
-  $("result").querySelectorAll(".sbox").forEach(b => b.addEventListener("click", () => { instGo({ iv: "sec", s: b.dataset.s }); openSection(rows, b.dataset.s); }));
+  $("result").innerHTML = h;
+  wireSummary(rows, "");
+  $("result").querySelectorAll(".lbtn").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.go === "miss") { instGo({ iv: "miss" }); openMiss(rows); }
+    else { CLS = { c: "", k: "all", sort: "t", q: "" }; instGo({ iv: "cls", cls: Object.assign({}, CLS) }); openCls(rows); }
+  }));
+  $("result").querySelectorAll(".sbox[data-course], .cr[data-course]").forEach(b => b.addEventListener("click", () => { const c = b.dataset.course; instGo({ iv: "course", c }); openCourse(rows, c); }));
   $("iout").addEventListener("click", () => history.back());
-  const normAr = s => String(s || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
   $("gs").addEventListener("input", () => {
     const toks = normAr($("gs").value).split(" ").filter(Boolean), ul = $("gres");
     if (!toks.length) { ul.classList.add("hidden"); ul.innerHTML = ""; return; }

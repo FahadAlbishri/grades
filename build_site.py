@@ -73,6 +73,7 @@ def read_section(cfg):
     fcol = next((i for i, h in enumerate(headers) if "الاختبار النهائي" in h), None)
     ecol = next((i for i, h in enumerate(headers) if h.startswith("بونص إضافي")), None)
     ercol = next((i for i, h in enumerate(headers) if h.startswith("سبب البونص الإضافي")), None)
+    subs_by_name = read_subs(path, cfg)
     out = {}
     for row in ws.iter_rows(min_row=5, values_only=True):
         sid = row[1]
@@ -166,6 +167,7 @@ def read_section(cfg):
         INSTRUCTOR.append({
             "ba": ba, "finalHeld": cfg.get("final_held", True),
             "id": sid, "name": rec["name"], "section": cfg["section"], "course": cfg["course"],
+            "subs": subs_by_name.get(norm_name(rec["name"])),
             "status": status, "barred": False,
             "m1": rec["m1"], "m2": rec["m2"], "approved": rec["approved"],
             "items": rec["items"], "itemNames": rec["itemNames"], "itemMax": rec["itemMax"],
@@ -174,6 +176,40 @@ def read_section(cfg):
             "bonusReason": rec["bonusReason"], "workOrig": fmt(base_total) if cfg.get("bonus_included") else None, "adjW": fmt(adjW - adjW2) if adjW - adjW2 else None, "adjX": fmt(adjX - adjX2) if adjX - adjX2 else None, "adjW2": fmt(adjW2) if adjW2 else None, "adjX2": fmt(adjX2) if adjX2 else None, "finalRaw": fmt(fin_raw), "passAt50": bool(cfg.get("pass_at_50")), "bonus2": fmt(extra), "bonus2Reason": extra_reason if extra else "", "bonusIn": bonus_in, "bonusFinal": fmt(bonus_final), "complete": rec["totalComplete"],
         })
         out[sid] = rec
+    return out
+
+
+def norm_name(s):
+    return re.sub(r"\s+", " ", str(s or "")).strip()
+
+
+def read_subs(path, cfg):
+    """Instructor-only: per trainee, per item (same order as items): "S" submitted, "Z" submitted and got 0,
+    "N" no submission. Read from the gradebook sheet «الكويزات» (status columns = headers with «حالة التسليم»)."""
+    wb = openpyxl.load_workbook(path, data_only=True)
+    if "الكويزات" not in wb.sheetnames:
+        return {}
+    ws = wb["الكويزات"]
+    hdr = [str(c.value or "") for c in ws[1]]
+    scol = [i for i, h in enumerate(hdr) if "حالة التسليم" in h]
+    main = openpyxl.load_workbook(path, data_only=True)[cfg["sheet"]]
+    icfg = cfg.get("items")
+    cols = [it["col"] for it in icfg] if icfg else list(range(8, 13))
+    if len(scol) != len(cols):
+        raise SystemExit(f"{cfg['section']}: submission columns {len(scol)} != items {len(cols)}")
+    vals = {norm_name(r[2]): r for r in main.iter_rows(min_row=5, values_only=True) if r[2]}
+    out = {}
+    for r in ws.iter_rows(min_row=2, values_only=True):
+        if not r[0]:
+            continue
+        nm = norm_name(r[0]); g = vals.get(nm)
+        codes = []
+        for k, ci in enumerate(scol):
+            st = r[ci] if ci < len(r) else None
+            sub = st is not None and str(st).strip() not in ("", "No Submission", "محروم")
+            v = num(g[cols[k]]) if g is not None else None
+            codes.append("N" if not sub else ("Z" if v == 0 else "S"))
+        out[nm] = codes
     return out
 
 
