@@ -89,7 +89,7 @@ def read_section(cfg):
         if "حرمان" in status and "معاد" not in status:
             rec["barred"] = True
             INSTRUCTOR.append({"id": sid, "name": rec["name"], "section": cfg["section"],
-                               "course": cfg["course"], "status": status, "barred": True})
+                               "course": cfg["course"], "status": status, "barred": True, "finalHeld": cfg.get("final_held", True)})
             out[sid] = rec
             continue
         m1, m2 = num(row[5]), num(row[6])
@@ -164,7 +164,7 @@ def read_section(cfg):
             ba = build_ba(base_total, total, fin0, fin, bonus, bonus_in, bonus_final, reason,
                           adjW - adjW2, adjW2, adjX - adjX2, adjX2, extra, extra_reason)
         INSTRUCTOR.append({
-            "ba": ba,
+            "ba": ba, "finalHeld": cfg.get("final_held", True),
             "id": sid, "name": rec["name"], "section": cfg["section"], "course": cfg["course"],
             "status": status, "barred": False,
             "m1": rec["m1"], "m2": rec["m2"], "approved": rec["approved"],

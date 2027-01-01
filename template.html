@@ -134,6 +134,8 @@
   .bac.bo { background:#eceff1; border:2px solid #90a4ae; color:#37474f; } .bac.bn { background:#e0f2f1; border:2px solid #00897b; color:#004d40; }
   .bat { width:100%; border-collapse:separate; border-spacing:0 6px; margin:12px 0 4px; } .bat th { white-space:nowrap; font-size:.85rem; color:#455a64; font-weight:700; padding:2px 6px; text-align:center; } .bat td { text-align:center; padding:10px 3px; background:#f4f7f7; font-variant-numeric:tabular-nums; } .bat td.lb { font-size:.95rem; font-weight:700; text-align:right; border-radius:0 12px 12px 0; } .bat td:last-child { border-radius:12px 0 0 12px; } .bat td b { direction:ltr; unicode-bidi:isolate; white-space:nowrap; font-size:1.9rem; line-height:1.1; display:block; } .bat td small { font-size:.85rem; font-weight:400; color:#546e7a; } .bat td.bf b { color:#37474f; } .bat td.af { background:#e0f2f1; } .bat td.af b { color:#004d40; } .bat td.up b { color:#b26a00; } .bat td.nil b { color:#90a4ae; } .bat tr.tt td { border-top:0; } .bat tr.tt td.lb { font-size:1.15rem; }
   .inc { margin:10px 0; padding:0; list-style:none; } .inc li { display:flex; gap:10px; align-items:baseline; justify-content:space-between; flex-wrap:wrap; background:#fff8e1; border:1px solid #f2c14e; border-radius:10px; padding:8px 12px; margin:6px 0; } .inc li.cx { background:#eceff1; border-color:#b0bec5; } .inc b { font-size:1.05rem; } .inc .am { font-weight:700; color:#7a4f00; direction:rtl; } .inc small { flex-basis:100%; color:#5a4a1a; }
+  .lbtns { display:grid; grid-template-columns:1fr; gap:10px; margin:0 0 14px; } .lbtn { display:flex; justify-content:space-between; align-items:center; font:inherit; font-size:1.25rem; font-weight:700; border-radius:14px; padding:18px 16px; cursor:pointer; text-align:right; } .lbtn b { font-size:2rem; } .lbtn.lf { background:#fdecea; border:2px solid #d9534f; color:#8a1f1a; } .lbtn.ln { background:#fff3cd; border:2px solid #f2b01e; color:#7a4f00; }
+  .lgrp { margin:16px 0 6px; font-size:1.1rem; color:var(--teal-dark); } .lrow { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 6px; border-bottom:1px solid #e3eeec; cursor:pointer; } .lrow:hover { background:#f1faf8; } .lrow .nm { font-weight:700; } .lrow small { display:block; color:#5b6f6c; font-weight:400; } .lrow .nums { text-align:left; direction:ltr; white-space:nowrap; font-variant-numeric:tabular-nums; } .lnote { font-size:.95rem; color:#5a4a1a; background:#f6f1e1; border-radius:8px; padding:6px 10px; margin:8px 0; }
   .sgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
   .sbox { display:flex; flex-direction:column; gap:4px; align-items:flex-start; text-align:right; background:var(--teal-light); color:var(--teal-dark); border:1px solid var(--teal); border-radius:12px; padding:14px; font:inherit; cursor:pointer; }
   .sbox b { font-size:1.3rem; } .sbox span, .sbox small { font-size:.9rem; font-weight:600; }
@@ -359,10 +361,40 @@ function finalState(r) {
   const t = tot100(r);
   return (r.passAt50 ? t >= 50 : (r.final >= 10 && t >= 60)) ? ["ناجح", "g"] : ["راسب", "r"];
 }
+function instLists(rows, kind) {
+  document.querySelector("main").classList.add("wide"); window.scrollTo(0, 0);
+  const has = r => r.final !== null && r.final !== undefined && r.work !== null && r.work !== undefined;
+  const fails = rows.filter(r => !r.barred && r.final !== null && r.final !== undefined && finalState(r)[0] === "راسب");
+  const nof = rows.filter(r => !r.barred && r.finalHeld !== false && (r.final === null || r.final === undefined));
+  const barred = rows.filter(r => r.barred && r.finalHeld !== false);
+  const notHeld = [...new Set(rows.filter(r => r.finalHeld === false).map(r => r.section))];
+  const list = kind === "fail" ? fails : nof;
+  const groups = [];
+  list.forEach(r => { let g = groups.find(x => x.s === r.section); if (!g) { g = { s: r.section, c: r.course, l: [] }; groups.push(g); } g.l.push(r); });
+  const line = (r, withFinal) => '<div class="lrow" data-id="' + r.id + '" data-s="' + esc(r.section) + '"><div class="nm">' + esc(r.name) + '<small>' + r.id + '</small></div><div class="nums">' + (r.barred ? 'محروم' : withFinal ? 'أعمال ' + nv(r.work) + ' · نهائي ' + nv(r.final) + ' · <b>' + (has(r) ? tot100(r) : "—") + '</b> ' + (has(r) ? gradeOf(tot100(r), r.final, r.passAt50) : "") : 'أعمال ' + nv(r.work) + '/60') + '</div></div>';
+  let h = '<section class="card"><h2 style="margin:0 0 6px">' + (kind === "fail" ? 'قائمة الراسبين (' + list.length + ')' : 'لم يختبروا النهائي (' + list.length + ')') + '</h2>'
+    + (kind === "fail" ? '<div class="lnote">كل من له نهائي وحالته بعد الزيادات راسب، من كل المقررات.</div>' : '<div class="lnote">المقيّدون غير المحرومين الذين خانة نهائيهم فارغة، في الشعب التي أُجري اختبارها.' + (notHeld.length ? '<br>لا تشمل الشعبة ' + notHeld.map(esc).join("، ") + ': اختبارها النهائي لم يحن موعده بعد.' : '') + '</div>');
+  if (!list.length) h += '<p class="orig">لا يوجد.</p>';
+  groups.forEach(g => { h += '<h3 class="lgrp">' + esc(g.c) + ' · الشعبة ' + esc(g.s) + ' (' + g.l.length + ')</h3>' + g.l.map(r => line(r, kind === "fail")).join(""); });
+  if (kind !== "fail" && barred.length) {
+    h += '<h3 class="lgrp" style="color:#8a1f1a">المحرومون (' + barred.length + ') — غير محسوبين أعلاه</h3>';
+    const bg = []; barred.forEach(r => { let g = bg.find(x => x.s === r.section); if (!g) { g = { s: r.section, c: r.course, l: [] }; bg.push(g); } g.l.push(r); });
+    bg.forEach(g => { h += '<div class="lnote">' + esc(g.c) + ' · الشعبة ' + esc(g.s) + ' (' + g.l.length + ')</div>' + g.l.map(r => line(r, false)).join(""); });
+  }
+  h += '</section><p class="again"><button type="button" id="lback">→ عودة</button></p>';
+  $("result").innerHTML = h;
+  $("lback").addEventListener("click", () => history.back());
+  $("result").querySelectorAll(".lrow").forEach(el => el.addEventListener("click", () => { instGo({ iv: "det", s: el.dataset.s, id: el.dataset.id }); openSection(rows, el.dataset.s, el.dataset.id); }));
+}
+function instCounts(rows) {
+  return { fail: rows.filter(r => !r.barred && r.final !== null && r.final !== undefined && finalState(r)[0] === "راسب").length,
+           nof: rows.filter(r => !r.barred && r.finalHeld !== false && (r.final === null || r.final === undefined)).length };
+}
 let INST_ROWS = null;
 function instGo(st) { try { history.pushState(st, "", location.href); } catch (e) {} }
 function instRender(st) {
   if (st.iv === "secs") showInstructor(INST_ROWS, true);
+  else if (st.iv === "list") instLists(INST_ROWS, st.k);
   else openSection(INST_ROWS, st.s, st.id);
 }
 window.addEventListener("popstate", (e) => {
@@ -377,10 +409,11 @@ function showInstructor(rows, noPush) {
   window.scrollTo(0, 0);
   const secs = [];
   rows.forEach(r => { if (!secs.find(s => s.id === r.section)) secs.push({ id: r.section, course: r.course }); });
-  $("result").innerHTML = '<section class="card"><input id="gs" placeholder="بحث بالاسم أو جزء منه أو الرقم التدريبي (كل الشعب)" autocomplete="off"><ul class="gres hidden" id="gres"></ul><h2 style="margin:0 0 10px">الشعب</h2><div class="sgrid">'
+  $("result").innerHTML = '<section class="card"><input id="gs" placeholder="بحث بالاسم أو جزء منه أو الرقم التدريبي (كل الشعب)" autocomplete="off"><ul class="gres hidden" id="gres"></ul>'+ (function(){ const c = instCounts(rows); return '<div class="lbtns"><button type="button" class="lbtn lf" data-k="fail">قائمة الراسبين <b>' + c.fail + '</b></button><button type="button" class="lbtn ln" data-k="nof">لم يختبروا النهائي <b>' + c.nof + '</b></button></div>'; })() + '<h2 style="margin:0 0 10px">الشعب</h2><div class="sgrid">'
     + secs.map(s => { const l = rows.filter(r => r.section === s.id);
       return '<button type="button" class="sbox" data-s="' + esc(s.id) + '"><b>' + esc(s.id) + '</b><span>' + esc(s.course) + '</span><small>' + l.length + ' متدرب</small></button>'; }).join("")
     + '</div></section><p class="again"><button type="button" id="iout">→ عودة</button></p>';
+  $("result").querySelectorAll(".lbtn").forEach(b => b.addEventListener("click", () => { instGo({ iv: "list", k: b.dataset.k }); instLists(rows, b.dataset.k); }));
   $("result").querySelectorAll(".sbox").forEach(b => b.addEventListener("click", () => { instGo({ iv: "sec", s: b.dataset.s }); openSection(rows, b.dataset.s); }));
   $("iout").addEventListener("click", () => history.back());
   const normAr = s => String(s || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
