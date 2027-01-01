@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="استعلام درجات المتدربين في مقررات اللغة الإنجليزية: أدخل رقمك التدريبي لعرض درجاتك وما ينقصك.">
 <meta name="theme-color" content="#004d40">
+<script>(function(){var t=null;try{t=localStorage.getItem("gl_theme")}catch(e){}if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.dataset.theme=t;})();</script>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:title" content="استعلام درجات المتدربين | مقررات أ. فهد البشري">
@@ -244,13 +245,69 @@ tr.dt.hidden{display:none}
   #gs { border-radius: 6px; border: 1px solid var(--line); margin-bottom: 18px; }
   .xbar { margin-bottom: 10px; }
   .fil select { flex: 1 1 140px; min-width: 0; } .ictl select, .ictl input { border-radius: 6px; } .lnote { background: none; border: 0; padding: 0; color: var(--muted); font-size: .92rem; } .orig { font-size: .9rem; }
+
+  /* ===== الوضع الليلي ===== */
+  .tg { font: inherit; font-size: .85rem; font-weight: 700; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 6px; padding: 4px 12px; cursor: pointer; opacity: .9; }
+  .tg:hover { background: rgba(127,127,127,.18); color: inherit; }
+  header .wrap { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  header .tg { color: #d4ece8; margin-top: 2px; }
+  .shell .tg { color: var(--muted); width: 100%; margin-top: 8px; border-color: var(--line); }
+  .mtop .tg { color: var(--muted); border-color: var(--line); }
+  @media screen {
+  html[data-theme=dark] { color-scheme: dark; --bg:#0d1716; --ink:#e4efed; --muted:#9bb2ad; --line:#2a3f3b; --teal:#4db6ac; --teal-dark:#8fd9cf; --teal-light:#17302c; --red:#ff8a80; --red-bg:#3a1c1b; --amber:#ffc35c; --amber-bg:#35280f; --green:#81c784; --ring: 0 0 0 3px rgba(77,182,172,.5); }
+  html[data-theme=dark] body { background: var(--bg); color: var(--ink); }
+  html[data-theme=dark] header { background: #0b3a34; }
+  html[data-theme=dark] .card, html[data-theme=dark] .shell, html[data-theme=dark] .dsec, html[data-theme=dark] details.more, html[data-theme=dark] .tile, html[data-theme=dark] .tile.avg, html[data-theme=dark] .sbox, html[data-theme=dark] .imp div, html[data-theme=dark] .need { background: #14211f; }
+  html[data-theme=dark] body.inst .card { background: transparent; }
+  html[data-theme=dark] .sbox:hover, html[data-theme=dark] .tile:hover, html[data-theme=dark] .tile.g:hover, html[data-theme=dark] .tile.r:hover, html[data-theme=dark] .tile.y:hover { background: var(--teal-light); color: var(--ink); }
+  html[data-theme=dark] input, html[data-theme=dark] select, html[data-theme=dark] #gs, html[data-theme=dark] .chip, html[data-theme=dark] .nv, html[data-theme=dark] .mb, html[data-theme=dark] .shell .seg button, html[data-theme=dark] .mtop .seg button { background: #14211f; color: var(--ink); border-color: var(--line); }
+  html[data-theme=dark] input::placeholder { color: #7e9893; }
+  html[data-theme=dark] .chip:hover { background: var(--teal-light); color: var(--ink); }
+  html[data-theme=dark] button { background: #00897b; color: #fff; } html[data-theme=dark] button:hover { background: #00a08f; }
+  html[data-theme=dark] .tab, html[data-theme=dark] .shell .sb, html[data-theme=dark] .xp, html[data-theme=dark] .drow, html[data-theme=dark] .inst-link { background: none; box-shadow: none; }
+  html[data-theme=dark] .tab, html[data-theme=dark] .shell .sb { color: var(--muted); } html[data-theme=dark] .tab.on, html[data-theme=dark] .shell .sb.on { color: var(--teal-dark); }
+  html[data-theme=dark] .shell .sb:hover, html[data-theme=dark] .tab:hover { background: var(--teal-light); } html[data-theme=dark] .tab:hover { background: none; }
+  html[data-theme=dark] .shell .sb.on { background: var(--teal-light); }
+  html[data-theme=dark] .shell .seg button.on, html[data-theme=dark] .mtop .seg button.on, html[data-theme=dark] .mb.on, html[data-theme=dark] .chip.on, html[data-theme=dark] .nv.on { background: #00796b; color: #fff; border-color: #00796b; }
+  html[data-theme=dark] .shell .tg, html[data-theme=dark] .mtop .tg, html[data-theme=dark] header .tg { background: transparent; }
+  html[data-theme=dark] .xp { background: #14211f; color: var(--teal-dark); border-color: var(--teal-dark); }
+  html[data-theme=dark] .total { background: #0e4d45; } html[data-theme=dark] .total.g { background: #1e5a22; } html[data-theme=dark] .total.r { background: #7a1f1f; } html[data-theme=dark] .total.y { background: #c79400; }
+  html[data-theme=dark] .total small { color: #cde8e3; } html[data-theme=dark] .total.y small, html[data-theme=dark] .total.y b { color: #2b1e00; }
+  html[data-theme=dark] .need { border-color: var(--teal); color: var(--teal-dark); }
+  html[data-theme=dark] .barred, html[data-theme=dark] .missing li.bad { background: var(--red-bg); color: var(--red); }
+  html[data-theme=dark] .bonus, html[data-theme=dark] .inc li { background: #2d2610; border-color: #8a6d1a; color: #f3d98b; } html[data-theme=dark] .bonus b, html[data-theme=dark] .inc .am, html[data-theme=dark] .inc b { color: #ffd76a; } html[data-theme=dark] .bonus small, html[data-theme=dark] .inc small { color: #d8c58a; }
+  html[data-theme=dark] .inc li.cx { background: #1f2a2a; border-color: #3b4f4f; color: var(--muted); }
+  html[data-theme=dark] tr.dt td { background: #182725; }
+  html[data-theme=dark] table.it tr.cl:hover td, html[data-theme=dark] .lrow:hover, html[data-theme=dark] .gres li:hover, html[data-theme=dark] .drow:hover, html[data-theme=dark] table.cmp tr.cr:hover td { background: #1a2e2b; }
+  html[data-theme=dark] table.it tr.cl.lift td { background: #3a3110; } html[data-theme=dark] table.it tr.cl.lift2 td { background: #16304f; } html[data-theme=dark] table.it tr.cl.lift:hover td { background: #4a3f14; } html[data-theme=dark] table.it tr.cl.lift2:hover td { background: #1c3d66; }
+  html[data-theme=dark] .lkey { background: #3a3110; color: #ffd76a; border-color: #8a6d1a; } html[data-theme=dark] .lkey2 { background: #16304f; color: #a9c8f5; border-color: #3f6aa8; }
+  html[data-theme=dark] .dbox { background: var(--teal-light); color: var(--teal-dark); } html[data-theme=dark] .dbox.g { background: #183a1b; color: #a5d6a7; } html[data-theme=dark] .dbox.y { background: #3a3110; color: #ffd76a; } html[data-theme=dark] .dbox.r { background: var(--red-bg); color: var(--red); } html[data-theme=dark] .dbox.w { background: var(--amber-bg); color: var(--amber); }
+  html[data-theme=dark] .dscore.g { background: #183a1b; color: #a5d6a7; border-color: #43a047; } html[data-theme=dark] .dscore.r { background: var(--red-bg); color: var(--red); border-color: var(--red); } html[data-theme=dark] .dscore.w { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); }
+  html[data-theme=dark] .pill.g { background: #183a1b; color: #a5d6a7; } html[data-theme=dark] .pill.r { background: var(--red-bg); color: var(--red); } html[data-theme=dark] .pill.w { background: var(--amber-bg); color: var(--amber); }
+  html[data-theme=dark] .db, html[data-theme=dark] .pb { background: #22332f; }
+  html[data-theme=dark] .tile.g b { color: #81c784; } html[data-theme=dark] .tile.r b { color: #ff8a80; } html[data-theme=dark] .tile.y b { color: #ffc35c; }
+  html[data-theme=dark] .bat td { background: #182725; } html[data-theme=dark] .bat th { color: var(--muted); } html[data-theme=dark] .bat td.af { background: #14403a; } html[data-theme=dark] .bat td.af b { color: #8fd9cf; } html[data-theme=dark] .bat td.bf b { color: #cfd8d6; } html[data-theme=dark] .bat td small { color: var(--muted); } html[data-theme=dark] .bat td.up b { color: #ffc35c; }
+  html[data-theme=dark] .bac.bo { background: #1f2a2a; border-color: #4a6060; color: #cfd8d6; } html[data-theme=dark] .bac.bn { background: #14403a; border-color: #00897b; color: #8fd9cf; }
+  html[data-theme=dark] .orig, html[data-theme=dark] .oline { color: #d8c58a; } html[data-theme=dark] .oline { background: #2d2610; }
+  html[data-theme=dark] .lrow small, html[data-theme=dark] .gres small, html[data-theme=dark] table.cmp small, html[data-theme=dark] .mrow .mneed { color: var(--muted); }
+  html[data-theme=dark] .mrow .mneed b { color: var(--ink); } html[data-theme=dark] .mrow .mneed b.gp { color: #81c784; }
+  html[data-theme=dark] table.cmp th, html[data-theme=dark] table.it th, html[data-theme=dark] table.lg th, html[data-theme=dark] .stats span { background: var(--teal-light); color: var(--teal-dark); }
+  html[data-theme=dark] .lrow, html[data-theme=dark] .gres li, html[data-theme=dark] table.lg td { border-color: var(--line); }
+  html[data-theme=dark] .sh, html[data-theme=dark] .dsec h3 { color: var(--ink); } html[data-theme=dark] .dsec h3 { color: var(--teal-dark); border-color: var(--teal); }
+  html[data-theme=dark] tr.sub td { background: var(--teal-light); color: var(--teal-dark); }
+  html[data-theme=dark] .msg, html[data-theme=dark] .bad { color: var(--red); }
+  html[data-theme=dark] .imp span { color: var(--muted); }
+  html[data-theme=dark] #updbar { background: #0e4d45 !important; }
+  html[data-theme=dark] .gl { filter: none; }
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <h1 id="title">استعلام درجات المتدربين</h1>
-    <p id="sub"></p>
+    <div><h1 id="title">استعلام درجات المتدربين</h1>
+    <p id="sub"></p></div>
+    <button type="button" class="tg" data-tg></button>
   </div>
 </header>
 <main>
@@ -315,6 +372,45 @@ function partCell(p) {
 }
 
 
+
+// ---------- الوضع الليلي ----------
+function curTheme() { return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; }
+function syncTg() { const d = curTheme() === "dark"; document.querySelectorAll("[data-tg]").forEach(b => { b.textContent = d ? "الوضع النهاري" : "الوضع الليلي"; b.setAttribute("aria-pressed", d); }); const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = d ? "#0b3a34" : "#004d40"; }
+function setTheme(t, save) { document.documentElement.dataset.theme = t; if (save) { try { localStorage.setItem("gl_theme", t); } catch (e) {} } syncTg(); }
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-tg]")) setTheme(curTheme() === "dark" ? "light" : "dark", true); });
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ev => { let saved = null; try { saved = localStorage.getItem("gl_theme"); } catch (e) {} if (!saved) setTheme(ev.matches ? "dark" : "light", false); }); } catch (e) {}
+syncTg();
+
+// ---------- الأصوات (Web Audio، بلا ملفات) ----------
+let ACTX = null;
+function audioUnlock() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!ACTX) ACTX = new C(); if (ACTX.state === "suspended") ACTX.resume(); const o = ACTX.createOscillator(), g = ACTX.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(ACTX.destination); o.start(); o.stop(ACTX.currentTime + 0.01); } catch (e) {} }
+function tone(freq, t0, dur, type, vol, opts) {
+  opts = opts || {}; const c = ACTX, t = c.currentTime + t0, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (opts.to) o.frequency.exponentialRampToValueAtTime(opts.to, t + dur);
+  if (opts.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = opts.vib; lg.gain.value = freq * 0.03; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + .05); }
+  f.type = "lowpass"; f.frequency.value = opts.lp || 4000;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .06);
+}
+function pop(t0, vol) {
+  const c = ACTX, t = c.currentTime + t0, n = Math.floor(c.sampleRate * 0.16), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5);
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.7; g.gain.value = vol;
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+  tone(260, t0, 0.12, "sine", vol * 0.8, { to: 70 });
+}
+function soundWin() {
+  if (!ACTX) return;
+  try { pop(0, 0.9); pop(0.13, 0.75); pop(0.27, 0.75);
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.38 + i * 0.11, 0.35, "triangle", 0.22, { lp: 3500 }));
+    tone(1046.5, 0.86, 0.7, "triangle", 0.2, { lp: 3500 }); tone(1318.5, 0.86, 0.7, "sine", 0.12); } catch (e) {}
+}
+function soundLose() { // «وااا-وا-وا-واااا» هابطة
+  if (!ACTX) return;
+  try { [[392, 0, .28], [370, .3, .28], [349.2, .6, .28]].forEach(([f, t, d]) => tone(f, t, d, "sawtooth", 0.16, { lp: 900 }));
+    tone(329.6, 0.92, 1.1, "sawtooth", 0.18, { lp: 900, vib: 6, to: 261.6 }); } catch (e) {}
+}
+
 // احتفال للمتدرب الحاصل على A أو A+ (لا شيء لغيره)
 function confetti() {
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -363,6 +459,7 @@ function render(r) {
       const t100 = tot100(rr), st = finalState(rr);
       h += '<div class="total ' + st[1] + '"><div>المجموع الكامل<small>' + gradeOf(t100, r.final, r.passAt50) + " &nbsp; " + st[0] + '</small></div><b class="en">' + t100 + " / 100</b></div>";
       if (st[0] === "ناجح" && t100 >= 90) h += '<i data-cel hidden></i>';
+      else if (st[0] === "راسب") h += '<i data-lose hidden></i>';
     }
   }
   h += "</section>";
@@ -385,6 +482,7 @@ if (location.hash === "#result") { try { history.replaceState(null, "", location
 
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  audioUnlock();
   const rawv = $("sid").value.trim();
   const id = rawv.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "");
   $("msg").textContent = "";
@@ -407,7 +505,8 @@ $("form").addEventListener("submit", async (e) => {
     $("result").classList.remove("show"); void $("result").offsetWidth; $("result").classList.add("show");
     $("again").addEventListener("click", goBack);
     $("login").classList.add("hidden");
-    if ($("result").querySelector("[data-cel]")) setTimeout(confetti, 300);
+    if ($("result").querySelector("[data-cel]")) { setTimeout(confetti, 300); setTimeout(soundWin, 300); }
+    else if ($("result").querySelector("[data-lose]")) setTimeout(soundLose, 350);
     try { if (location.hash !== "#result") location.hash = "result"; } catch (e) {}
     window.scrollTo(0, 0);
   } catch (err) {
@@ -738,9 +837,9 @@ function addNav(active, crumb) {
   const b = (k, l) => '<button type="button" class="sb' + (active === k ? " on" : "") + '" data-nv="' + k + '">' + l + '</button>';
   const seg = '<div class="seg" role="group" aria-label="الأرقام"><button type="button" data-m="after" class="' + (MODE === "after" ? "on" : "") + '">بعد الزيادات</button><button type="button" data-m="before" class="' + (MODE === "before" ? "on" : "") + '">قبل الزيادات</button></div>';
   n.innerHTML = '<div class="sbt">مقررات أ. فهد البشري<small>لوحة المدرب</small></div><div class="sbs">' + b("home", "نظرة عامة") + b("cls", "المتدربون") + b("an", "التحليل") + b("miss", "النواقص") + '</div>'
-    + '<div class="sbm"><b>الأرقام</b>' + seg + '<button type="button" class="sb sbo" id="sbx">خروج</button></div>';
-  $("result").insertAdjacentHTML("afterbegin", '<div class="mtop">' + seg + '<button type="button" class="chip" id="sbx2">خروج</button></div>' + (crumb ? '<div class="crumb">' + crumb + '</div>' : ""));
-  const out = () => location.reload();
+    + '<div class="sbm"><b>الأرقام</b>' + seg + '<button type="button" class="tg" data-tg></button><button type="button" class="sb sbo" id="sbx">خروج</button></div>';
+  $("result").insertAdjacentHTML("afterbegin", '<div class="mtop">' + seg + '<button type="button" class="tg" data-tg></button><button type="button" class="chip" id="sbx2">خروج</button></div>' + (crumb ? '<div class="crumb">' + crumb + '</div>' : ""));
+  const out = () => location.reload(); syncTg();
   $("sbx").addEventListener("click", out); $("sbx2").addEventListener("click", out);
   document.querySelectorAll(".seg [data-m]").forEach(el => el.addEventListener("click", () => { MODE = el.dataset.m; const st = history.state; if (INST_ROWS && st && st.iv) instRender(st); }));
   n.querySelectorAll(".sb[data-nv]").forEach(el => el.addEventListener("click", () => {
