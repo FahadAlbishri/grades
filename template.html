@@ -300,6 +300,43 @@ tr.dt.hidden{display:none}
   html[data-theme=dark] #updbar { background: #0e4d45 !important; }
   html[data-theme=dark] .gl { filter: none; }
   }
+
+  /* حاسبة المعدل التراكمي */
+  .calcbtn { display: block; width: 100%; margin-top: 14px; background: transparent; color: var(--teal-dark); border: 1.5px solid var(--teal); box-shadow: none; }
+  .calcbtn:hover { background: var(--teal-light); color: var(--teal-dark); }
+  #calc h1 { margin: 0 0 6px; font-size: 1.35rem; line-height: 1.3; }
+  #calc .cnote { color: var(--muted); font-size: .95rem; margin: 0 0 14px; }
+  #calc .csec { font-weight: 700; margin: 18px 0 8px; font-size: 1.05rem; color: var(--teal-dark); }
+  #calc .ck { display: flex; align-items: center; gap: 8px; font-weight: 700; margin: 0 0 10px; cursor: pointer; }
+  #calc .ck input { flex: none; width: 20px; height: 20px; padding: 0; accent-color: var(--teal); }
+  #calc .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #calc .g2.off { opacity: .45; }
+  #calc .fl label { font-size: .95rem; margin-bottom: 4px; font-weight: 600; }
+  #calc .fl input, #calc .fl select { width: 100%; font-size: 1.05rem; }
+  #calc select { font: inherit; padding: 10px 8px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); direction: ltr; }
+  #calc select:focus { outline: none; border-color: var(--teal); box-shadow: var(--ring); }
+  #calc .cc { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  #calc .cch { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; }
+  #calc .cdel { background: transparent; color: var(--red); border: 1px solid var(--red); box-shadow: none; padding: 3px 10px; font-size: .9rem; }
+  #calc .cdel:hover { background: var(--red-bg); color: var(--red); }
+  #calc .cg { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  #calc .cg.w3 { grid-template-columns: 1.4fr .8fr 1fr; }
+  @media (max-width: 480px) { #calc .cg.w3 { grid-template-columns: 1fr 1fr; } #calc .cg.w3 .fl:first-child { grid-column: 1 / -1; } }
+  #calc .cadd { width: 100%; background: transparent; color: var(--teal-dark); border: 1.5px dashed var(--teal); box-shadow: none; }
+  #calc .cadd:hover { background: var(--teal-light); color: var(--teal-dark); }
+  #calc .cerr { color: var(--red); font-weight: 700; min-height: 1.3em; margin-top: 10px; }
+  #calc .cres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  #calc .cres div { background: var(--teal-light); border-radius: 10px; padding: 10px 12px; }
+  #calc .cres small { display: block; color: var(--muted); font-size: .95rem; }
+  #calc .cres b { font-size: 1.35rem; font-variant-numeric: tabular-nums slashed-zero; }
+  #calc .cres div.big { background: var(--teal-dark); color: #fff; } #calc .cres div.big small { color: #cde8e3; } #calc .cres div.big b { color: #fff; }
+  #calc .cres div.wide { grid-column: 1 / -1; }
+  html[data-theme=dark] #calc select { background: #14211f; color: var(--ink); border-color: var(--line); }
+  html[data-theme=dark] #calc .calcbtn, html[data-theme=dark] .calcbtn { background: transparent; color: var(--teal-dark); }
+  html[data-theme=dark] #calc .cadd, html[data-theme=dark] #calc .cdel { background: transparent; }
+  html[data-theme=dark] #calc .cadd { color: var(--teal-dark); } html[data-theme=dark] #calc .cdel { color: var(--red); }
+  html[data-theme=dark] #calc .cres div { background: var(--teal-light); } html[data-theme=dark] #calc .cres div.big { background: #0e4d45; }
+  @media print { #calc { display: none !important; } }
 </style>
 </head>
 <body>
@@ -320,7 +357,9 @@ tr.dt.hidden{display:none}
       </div>
       <div class="msg" id="msg"></div>
     </form>
+    <button type="button" class="calcbtn" id="calcopen">حاسبة المعدل التراكمي</button>
   </section>
+  <section class="card hidden" id="calc"></section>
   <div id="result"></div>
 </main>
 <footer id="foot"></footer>
@@ -372,6 +411,71 @@ function partCell(p) {
 }
 
 
+
+// ---------- حاسبة المعدل التراكمي (نفس منطق حاسبة الكلية؛ لا يُرسل شيء خارج الجهاز) ----------
+(function () {
+  const GR = [["A+ (أ+)", 5], ["A (أ)", 4.75], ["B+ (ب+)", 4.5], ["B (ب)", 4], ["C+ (ج+)", 3.5], ["C (ج)", 3], ["D+ (د+)", 2.5], ["D (د)", 2], ["F (هـ)", 1], ["FA (حرمان)", 0]];
+  const opts = GR.map(g => '<option value="' + g[1] + '">' + g[0] + "</option>").join("");
+  const courseHtml = (n) => '<div class="cc"><div class="cch"><span class="cn">المادة ' + n + '</span><button type="button" class="cdel">حذف</button></div>'
+    + '<div class="cg w3"><div class="fl"><label>اسم المادة (اختياري)</label><input type="text" class="cname" style="direction:rtl;letter-spacing:0;font-size:1rem;text-align:start" placeholder="اسم المقرر"></div>'
+    + '<div class="fl"><label>الوحدات</label><input type="number" class="chrs" inputmode="decimal" min="1" step="any" value="2"></div>'
+    + '<div class="fl"><label>الدرجة</label><select class="cgr">' + opts + "</select></div></div></div>";
+  const c = $("calc");
+  c.innerHTML = '<h1>حاسبة المعدل التراكمي</h1><p class="cnote">احسب معدلك الفصلي والتراكمي المتوقع. ما تكتبه يبقى في جهازك ولا يُرسل لأي جهة.</p>'
+    + '<div class="csec">1. الفصول السابقة</div>'
+    + '<label class="ck"><input type="checkbox" id="cFirst"> أنا في الفصل التدريبي الأول</label>'
+    + '<div class="g2" id="cPrev"><div class="fl"><label for="cPH">الساعات السابقة</label><input type="number" id="cPH" inputmode="decimal" min="0" step="any" placeholder="إجمالي الساعات"></div>'
+    + '<div class="fl"><label for="cPG">المعدل التراكمي السابق (من 5)</label><input type="number" id="cPG" inputmode="decimal" min="0" max="5" step="0.01" placeholder="مثال: 3.85"></div></div>'
+    + '<div class="csec">2. مقررات هذا الفصل</div><div id="cList">' + courseHtml(1) + '</div>'
+    + '<button type="button" class="cadd" id="cAdd">+ إضافة مادة</button>'
+    + '<div class="cerr" id="cErr" role="alert"></div><div class="cres" id="cRes"></div>'
+    + '<p class="again"><button type="button" id="cBack">→ عودة</button></p>';
+  const list = $("cList");
+  const fmt = (x, d) => x.toFixed(d);
+  const num = (v) => { const x = parseFloat(String(v).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))); return isNaN(x) ? NaN : x; };
+  function rating(g) { return g >= 4.5 ? "ممتاز" : g >= 3.75 ? "جيد جدًا" : g >= 2.75 ? "جيد" : g >= 2 ? "مقبول" : "ضعيف"; }
+  function calc() {
+    const first = $("cFirst").checked, err = $("cErr"), res = $("cRes");
+    err.textContent = ""; res.innerHTML = "";
+    let ph = 0, pg = 0;
+    if (!first) {
+      const a = $("cPH").value.trim(), b = $("cPG").value.trim();
+      ph = a === "" ? 0 : num(a); pg = b === "" ? 0 : num(b);
+      if (isNaN(ph) || ph < 0) { err.textContent = "الساعات السابقة يجب أن تكون صفرًا أو أكثر."; return; }
+      if (isNaN(pg) || pg < 0 || pg > 5) { err.textContent = "المعدل التراكمي السابق يجب أن يكون بين 0 و5."; return; }
+      if (ph > 0 && b === "") { err.textContent = "اكتب المعدل التراكمي السابق، أو اترك الساعات السابقة فارغة."; return; }
+    }
+    let hrs = 0, pts = 0, bad = false;
+    list.querySelectorAll(".cc").forEach(r => {
+      const raw = r.querySelector(".chrs").value.trim();
+      if (raw === "") return;
+      const h = num(raw), g = parseFloat(r.querySelector(".cgr").value);
+      if (isNaN(h) || h <= 0) { bad = true; return; }
+      hrs += h; pts += h * g;
+    });
+    if (bad) { err.textContent = "عدد الوحدات يجب أن يكون رقمًا أكبر من صفر."; return; }
+    if (hrs === 0) { err.textContent = "أدخل عدد وحدات مادة واحدة على الأقل."; return; }
+    const term = pts / hrs, tot = ph + hrs, cum = (ph * pg + pts) / tot;
+    const box = (l, v, cls) => '<div class="' + (cls || "") + '"><small>' + l + '</small><b class="en">' + v + "</b></div>";
+    res.innerHTML = box("وحدات الفصل", fmt(hrs, Number.isInteger(hrs) ? 0 : 2)) + box("نقاط الفصل", fmt(pts, 1))
+      + box("المعدل الفصلي المتوقع", fmt(term, 2)) + box("إجمالي الوحدات", fmt(tot, Number.isInteger(tot) ? 0 : 2))
+      + box("المعدل التراكمي المتوقع", fmt(cum, 2), "big") + '<div class="big"><small>التقدير العام</small><b>' + rating(cum) + "</b></div>";
+  }
+  function renum() { list.querySelectorAll(".cn").forEach((e, i) => e.textContent = "المادة " + (i + 1)); }
+  c.addEventListener("input", calc); c.addEventListener("change", calc);
+  $("cFirst").addEventListener("change", () => { const f = $("cFirst").checked; $("cPrev").classList.toggle("off", f); $("cPH").disabled = $("cPG").disabled = f; if (f) { $("cPH").value = ""; $("cPG").value = ""; } calc(); });
+  $("cAdd").addEventListener("click", () => { list.insertAdjacentHTML("beforeend", courseHtml(list.children.length + 1)); calc(); });
+  list.addEventListener("click", (e) => {
+    const d = e.target.closest(".cdel"); if (!d) return;
+    if (list.children.length > 1) { d.closest(".cc").remove(); renum(); calc(); } else { $("cErr").textContent = "يجب إبقاء مادة واحدة على الأقل."; }
+  });
+  function open(push) { $("login").classList.add("hidden"); c.classList.remove("hidden"); window.scrollTo(0, 0); calc(); if (push) { try { if (location.hash !== "#calc") location.hash = "calc"; } catch (e) {} } }
+  function close() { c.classList.add("hidden"); $("login").classList.remove("hidden"); window.scrollTo(0, 0); }
+  $("calcopen").addEventListener("click", () => open(true));
+  $("cBack").addEventListener("click", () => { if (location.hash === "#calc") history.back(); else close(); });
+  window.addEventListener("hashchange", () => { if (location.hash !== "#calc" && !c.classList.contains("hidden")) close(); });
+  window.calcOpen = () => !c.classList.contains("hidden");
+})();
 
 // ---------- الوضع الليلي ----------
 function curTheme() { return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; }
@@ -437,7 +541,7 @@ function render(r) {
 
 function showLogin() {
   $("result").innerHTML = "";
-  $("login").classList.remove("hidden");
+  $("login").classList.remove("hidden"); $("calc").classList.add("hidden");
   $("sid").value = "";
   $("msg").textContent = "";
   window.scrollTo(0, 0);
@@ -446,7 +550,7 @@ function showLogin() {
 function goBack() {
   if (location.hash === "#result") history.back(); else showLogin();
 }
-window.addEventListener("hashchange", () => { if (location.hash !== "#result") showLogin(); });
+window.addEventListener("hashchange", () => { if (location.hash !== "#result" && location.hash !== "#calc" && !(window.calcOpen && window.calcOpen())) showLogin(); });
 if (location.hash === "#result") { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
 
 $("form").addEventListener("submit", async (e) => {
@@ -946,7 +1050,7 @@ function openSection(rows0, secId, openId) {
 (function () {
   if (!DATA.version || !/^https?:$/.test(location.protocol)) return; // artifact / file:// → do nothing
   const KEY = "gl_tried_version";
-  const idle = () => !INST_ROWS && $("result").innerHTML === "" && $("sid").value === "" && document.activeElement !== $("sid");
+  const idle = () => !INST_ROWS && $("calc").classList.contains("hidden") && $("result").innerHTML === "" && $("sid").value === "" && document.activeElement !== $("sid");
   let busy = false, latest = null;
   function tried(v) { try { return sessionStorage.getItem(KEY) === v; } catch (e) { return false; } }
   function goNew(v) {
