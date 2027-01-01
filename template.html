@@ -381,36 +381,6 @@ document.addEventListener("click", e => { if (e.target.closest && e.target.close
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ev => { let saved = null; try { saved = localStorage.getItem("gl_theme"); } catch (e) {} if (!saved) setTheme(ev.matches ? "dark" : "light", false); }); } catch (e) {}
 syncTg();
 
-// ---------- الأصوات (Web Audio، بلا ملفات) ----------
-let ACTX = null;
-function audioUnlock() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!ACTX) ACTX = new C(); if (ACTX.state === "suspended") ACTX.resume(); const o = ACTX.createOscillator(), g = ACTX.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(ACTX.destination); o.start(); o.stop(ACTX.currentTime + 0.01); } catch (e) {} }
-function tone(freq, t0, dur, type, vol, opts) {
-  opts = opts || {}; const c = ACTX, t = c.currentTime + t0, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
-  o.type = type; o.frequency.setValueAtTime(freq, t); if (opts.to) o.frequency.exponentialRampToValueAtTime(opts.to, t + dur);
-  if (opts.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = opts.vib; lg.gain.value = freq * 0.03; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + .05); }
-  f.type = "lowpass"; f.frequency.value = opts.lp || 4000;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .06);
-}
-function pop(t0, vol) {
-  const c = ACTX, t = c.currentTime + t0, n = Math.floor(c.sampleRate * 0.16), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5);
-  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.7; g.gain.value = vol;
-  s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
-  tone(260, t0, 0.12, "sine", vol * 0.8, { to: 70 });
-}
-function soundWin() {
-  if (!ACTX) return;
-  try { pop(0, 0.9); pop(0.13, 0.75); pop(0.27, 0.75);
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.38 + i * 0.11, 0.35, "triangle", 0.22, { lp: 3500 }));
-    tone(1046.5, 0.86, 0.7, "triangle", 0.2, { lp: 3500 }); tone(1318.5, 0.86, 0.7, "sine", 0.12); } catch (e) {}
-}
-function soundLose() { // «وااا-وا-وا-واااا» هابطة
-  if (!ACTX) return;
-  try { [[392, 0, .28], [370, .3, .28], [349.2, .6, .28]].forEach(([f, t, d]) => tone(f, t, d, "sawtooth", 0.16, { lp: 900 }));
-    tone(329.6, 0.92, 1.1, "sawtooth", 0.18, { lp: 900, vib: 6, to: 261.6 }); } catch (e) {}
-}
-
 // احتفال للمتدرب الحاصل على A أو A+ (لا شيء لغيره)
 function confetti() {
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -459,7 +429,6 @@ function render(r) {
       const t100 = tot100(rr), st = finalState(rr);
       h += '<div class="total ' + st[1] + '"><div>المجموع الكامل<small>' + gradeOf(t100, r.final, r.passAt50) + " &nbsp; " + st[0] + '</small></div><b class="en">' + t100 + " / 100</b></div>";
       if (st[0] === "ناجح" && t100 >= 90) h += '<i data-cel hidden></i>';
-      else if (st[0] === "راسب") h += '<i data-lose hidden></i>';
     }
   }
   h += "</section>";
@@ -482,7 +451,6 @@ if (location.hash === "#result") { try { history.replaceState(null, "", location
 
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  audioUnlock();
   const rawv = $("sid").value.trim();
   const id = rawv.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "");
   $("msg").textContent = "";
@@ -505,8 +473,7 @@ $("form").addEventListener("submit", async (e) => {
     $("result").classList.remove("show"); void $("result").offsetWidth; $("result").classList.add("show");
     $("again").addEventListener("click", goBack);
     $("login").classList.add("hidden");
-    if ($("result").querySelector("[data-cel]")) { setTimeout(confetti, 300); setTimeout(soundWin, 300); }
-    else if ($("result").querySelector("[data-lose]")) setTimeout(soundLose, 350);
+    if ($("result").querySelector("[data-cel]")) setTimeout(confetti, 300);
     try { if (location.hash !== "#result") location.hash = "result"; } catch (e) {}
     window.scrollTo(0, 0);
   } catch (err) {
