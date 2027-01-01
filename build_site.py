@@ -202,7 +202,10 @@ def main():
         ict = AESGCM(ik).encrypt(n2, json.dumps(INSTRUCTOR, ensure_ascii=False).encode(), b"instructor-v1")
         inst = {"salt": base64.b64encode(isalt).decode(), "iterations": INST_ITER,
                 "blob": base64.b64encode(n2 + ict).decode()}
+    import time
+    version = time.strftime("%Y%m%d%H%M%S", time.gmtime()) + "-" + os.urandom(3).hex()  # new id each build (live-update check)
     payload = {
+        "version": version,
         "instructorData": inst,
         "title": cfg["site_title"], "instructor": cfg["instructor"],
         "updated": cfg["updated"], "iterations": ITERATIONS,
@@ -211,6 +214,8 @@ def main():
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     html = tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False))
     open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(html)
+    open(os.path.join(HERE, "version.json"), "w", encoding="utf-8").write(json.dumps({"v": version}))
+    print(f"version {version}")
     print(f"index.html written: {len(records)} students, {len(cfg['sections'])} section(s)")
 
 

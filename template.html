@@ -425,6 +425,51 @@ function openSection(rows0, secId, openId) {
   ["isearch", "ifil"].forEach(i => $(i).addEventListener("input", draw));
   if (openId) { const r = rows.find(x => x.id === openId); if (r) detail(r); }
 }
+
+// ---------- Live update check (Fahad 2027-01-01): new published version appears without waiting for the cache ----------
+(function () {
+  if (!DATA.version || !/^https?:$/.test(location.protocol)) return; // artifact / file:// → do nothing
+  const KEY = "gl_tried_version";
+  const idle = () => !INST_ROWS && $("result").innerHTML === "" && $("sid").value === "" && document.activeElement !== $("sid");
+  let busy = false, latest = null;
+  function tried(v) { try { return sessionStorage.getItem(KEY) === v; } catch (e) { return false; } }
+  function goNew(v) {
+    try { sessionStorage.setItem(KEY, v); } catch (e) {}
+    const u = new URL(location.href); u.hash = ""; u.searchParams.set("v", v);
+    location.replace(u.toString());
+  }
+  function banner(v) {
+    if ($("updbar")) return;
+    const d = document.createElement("div");
+    d.id = "updbar";
+    d.style.cssText = "position:fixed;inset:auto 12px 12px 12px;z-index:50;background:#0b5c55;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:.95rem;box-shadow:0 4px 16px rgba(0,0,0,.25)";
+    d.innerHTML = '<span>تتوفر درجات محدّثة</span><button type="button" style="background:#fff;color:#0b5c55;border:0;border-radius:8px;padding:6px 14px;font:inherit;cursor:pointer">تحديث</button>';
+    d.querySelector("button").addEventListener("click", () => goNew(v));
+    document.body.appendChild(d);
+  }
+  async function check() {
+    if (busy) return; busy = true;
+    try {
+      const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (!j || !j.v || j.v === DATA.version) return;
+      latest = j.v;
+      if (idle() && !tried(j.v)) goNew(j.v);   // safe moment and not tried yet (no reload loop)
+      else banner(j.v);                          // in use, or Pages still serving the old page: offer a button
+    } catch (e) { /* offline / blocked: page works as usual */ }
+    finally { busy = false; }
+  }
+  try { // clean the ?v= parameter from the address bar after a refresh
+    const u = new URL(location.href);
+    if (u.searchParams.has("v")) { u.searchParams.delete("v"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
+  } catch (e) {}
+  check();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+  window.addEventListener("pageshow", (e) => { if (e.persisted) check(); });
+  window.addEventListener("focus", check);
+  setInterval(() => { if (!document.hidden) check(); }, 120000);
+})();
 </script>
 </body>
 </html>
