@@ -132,6 +132,8 @@
   .ba { display:flex; align-items:center; gap:10px; margin:12px 0; } .baa { font-size:2rem; color:#00695c; font-weight:700; }
   .bac { flex:1; border-radius:14px; padding:14px 10px; text-align:center; } .bac span { display:block; font-size:1.05rem; font-weight:700; margin-bottom:4px; } .bac b { font-size:3rem; line-height:1.1; display:block; font-variant-numeric:tabular-nums; } .bac b small { font-size:1rem; font-weight:400; } .bac div { margin-top:6px; font-size:1.1rem; }
   .bac.bo { background:#eceff1; border:2px solid #90a4ae; color:#37474f; } .bac.bn { background:#e0f2f1; border:2px solid #00897b; color:#004d40; }
+  .bat { width:100%; border-collapse:separate; border-spacing:0 6px; margin:12px 0 4px; } .bat th { white-space:nowrap; font-size:.85rem; color:#455a64; font-weight:700; padding:2px 6px; text-align:center; } .bat td { text-align:center; padding:10px 3px; background:#f4f7f7; font-variant-numeric:tabular-nums; } .bat td.lb { font-size:.95rem; font-weight:700; text-align:right; border-radius:0 12px 12px 0; } .bat td:last-child { border-radius:12px 0 0 12px; } .bat td b { direction:ltr; unicode-bidi:isolate; white-space:nowrap; font-size:1.9rem; line-height:1.1; display:block; } .bat td small { font-size:.85rem; font-weight:400; color:#546e7a; } .bat td.bf b { color:#37474f; } .bat td.af { background:#e0f2f1; } .bat td.af b { color:#004d40; } .bat td.up b { color:#b26a00; } .bat td.nil b { color:#90a4ae; } .bat tr.tt td { border-top:0; } .bat tr.tt td.lb { font-size:1.15rem; }
+  .inc { margin:10px 0; padding:0; list-style:none; } .inc li { display:flex; gap:10px; align-items:baseline; justify-content:space-between; flex-wrap:wrap; background:#fff8e1; border:1px solid #f2c14e; border-radius:10px; padding:8px 12px; margin:6px 0; } .inc li.cx { background:#eceff1; border-color:#b0bec5; } .inc b { font-size:1.05rem; } .inc .am { font-weight:700; color:#7a4f00; direction:rtl; } .inc small { flex-basis:100%; color:#5a4a1a; }
   .sgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
   .sbox { display:flex; flex-direction:column; gap:4px; align-items:flex-start; text-align:right; background:var(--teal-light); color:var(--teal-dark); border:1px solid var(--teal); border-radius:12px; padding:14px; font:inherit; cursor:pointer; }
   .sbox b { font-size:1.3rem; } .sbox span, .sbox small { font-size:.9rem; font-weight:600; }
@@ -313,6 +315,38 @@ function baBlock(r) {
   const card = (cap, v, g, st, cls) => '<div class="bac ' + cls + '"><span>' + cap + '</span><b>' + (v === null ? "—" : v) + '<small>/100</small></b><div>' + g + (st ? ' <span class="pill ' + st[1] + '">' + st[0] + '</span>' : '') + '</div></div>';
   return '<div class="ba">' + card("المجموع قبل الزيادات", ot, ot !== null ? gradeOf(ot, r.finalRaw, false) : "", so, "bo") + '<div class="baa">←</div>' + card("المجموع بعد الزيادات", nt, nt !== null ? gradeOf(nt, r.final, r.passAt50) : "", sn, "bn") + '</div>';
 }
+function baNew(r) {
+  const b = r.ba; if (!b) return "";
+  const n = v => (v === null || v === undefined);
+  const wb = b.wb, wa = b.wa, fb = b.fb, fa = b.fa;
+  const hasF = !n(fb) && !n(fa);
+  const tb = hasF ? Math.min(100, Math.ceil(Math.round((wb + fb) * 100) / 100)) : null;
+  const ta = hasF ? Math.min(100, Math.ceil(Math.round((wa + fa) * 100) / 100)) : null;
+  const sw = Math.round((wa - wb) * 100) / 100, sf = hasF ? Math.round((fa - fb) * 100) / 100 : null;
+  const sgn = v => (v > 0 ? "+" + v : v < 0 ? "−" + (-v) : "0");
+  const up = v => (v ? " up" : " nil");
+  const cell = (v, cls) => '<td class="' + cls + '">' + (n(v) ? '<b>—</b>' : '<b>' + v + '</b>') + '</td>';
+  const dcell = v => n(v) ? '<td class="nil"><b>—</b></td>' : '<td class="' + up(v).trim() + '"><b>' + sgn(v) + '</b></td>';
+  const stO = hasF ? finalState({ work: wb, final: fb, bonusFinal: 0, passAt50: false, complete: true }) : null;
+  const stN = hasF ? finalState(r) : null;
+  const pill = st => st ? '<span class="pill ' + st[1] + '">' + st[0] + '</span>' : '';
+  let h = '<table class="bat"><tr><th></th><th>قبل الزيادات</th><th>الزيادة</th><th>بعد الزيادات</th></tr>'
+    + '<tr><td class="lb">أعمال السنة <small>/60</small></td>' + cell(wb, "bf") + dcell(sw) + cell(wa, "af") + '</tr>'
+    + '<tr><td class="lb">النهائي <small>/40</small></td>' + cell(fb, "bf") + dcell(sf) + cell(fa, "af") + '</tr>'
+    + '<tr class="tt"><td class="lb">المجموع <small>/100</small></td>' + cell(tb, "bf") + (hasF ? dcell(ta - tb) : '<td class="nil"><b>—</b></td>') + cell(ta, "af") + '</tr>'
+    + '<tr class="tt"><td class="lb">التقدير والحالة</td><td class="bf">' + (hasF ? gradeOf(tb, fb, false) + '<br>' + pill(stO) : '—') + '</td><td></td><td class="af">' + (hasF ? gradeOf(ta, fa, r.passAt50) + '<br>' + pill(stN) : '—') + '</td></tr></table>';
+  if (hasF && tb !== Math.round((wb + fb) * 100) / 100) h += '<small class="orig">المجموع قبل: ' + (Math.round((wb + fb) * 100) / 100) + ' ← ' + tb + ' بتقريب النصف لأعلى</small>';
+  if (r.passAt50) h += '<small class="orig" style="display:block">إنجليزي 1: النجاح من 50 ولو كان النهائي أقل من 10 (التقدير/الحالة «قبل» بالقاعدة العامة).</small>';
+  if (b.steps.length) {
+    h += '<h3 style="margin:14px 0 4px">الزيادات</h3><ul class="inc">' + b.steps.map(st => {
+      const parts = [];
+      if (st.w) parts.push("أعمال السنة " + sgn(st.w));
+      if (st.f) parts.push("النهائي " + sgn(st.f));
+      return '<li class="' + (st.nom ? 'cx' : '') + '"><b>' + esc(st.l) + '</b><span class="am">' + (st.nom ? 'ملغى (' + st.nom + ')' : esc(parts.join(" · ") || "0")) + '</span>' + (st.n ? '<small>' + esc(st.n) + '</small>' : '') + '</li>';
+    }).join("") + '</ul>';
+  } else h += '<p class="orig">لا زيادات على هذا المتدرب.</p>';
+  return h;
+}
 function origLine(r) { if (r.workOrig === null || r.workOrig === undefined) return ""; const ot = origTot(r); const hasF = r.final !== null && r.final !== undefined && r.work !== null && r.work !== undefined; const nt = hasF ? tot100(r) : null;
   const L = ot !== null ? ot + ' (' + gtxt(ot, r.finalRaw, false) + ')' : 'أعمال ' + r.workOrig; const R = nt !== null ? nt + ' (' + gtxt(nt, r.final, r.passAt50) + ')' : 'أعمال ' + r.work;
   return 'قبل: ' + L + ' ← بعد: ' + R; }
@@ -401,22 +435,22 @@ function openSection(rows0, secId, openId) {
     const bx = (label, val, c) => '<div class="dbox ' + (c || "") + '"><span>' + label + '</span><b>' + val + '</b></div>';
     $("result").innerHTML = '<section class="card"><div class="who dwho"><div><h2>' + esc(r.name) + '</h2><div class="meta">' + esc(r.course) + " · الشعبة " + esc(r.section) + " · " + r.id + '<br>' + esc(r.status) + '</div></div>'
       + (tot !== null ? '<div class="dscore ' + cls + '"><b>' + tot + '<small>/100</small></b>' + gradeOf(tot, r.final, r.passAt50) + '</div>' : '') + '</div>'
-      + baBlock(r)
+      + (r.ba ? baNew(r) : baBlock(r))
       + sec("الاختبارات الشهرية", row("الشهري 1", r.m1, 20) + row("الشهري 2", r.m2, 20), "الأعلى × 2", r.approved, 40)
       + sec("الواجبات والكويزات والمشاركة", r.items.map((v, i) => row(names[i], v, mx[i])).join("") + row("المشاركة", r.part, 10),
             "المجموع", (r.itemsTotal === null || r.itemsTotal === undefined) && (r.part === null || r.part === undefined) ? null : Math.round(((r.itemsTotal || 0) + (r.part || 0)) * 100) / 100, 20)
-      + sec("الاختبار النهائي", row("الاختبار النهائي", r.final, 40))
-      + '<div class="dboxes">'
+      + sec("الاختبار النهائي", row("الاختبار النهائي", r.ba ? r.ba.fa : r.final, 40))
+      + (r.ba ? '' : '<div class="dboxes">'
       + bx("مجموع أعمال السنة", nv(r.work) + " / 60", wcls)
       + bx("الاختبار النهائي", nv(r.final, "لم تُرصد") + " / 40")
       + bx("المجموع النهائي", nv(tot) + " / 100", cls)
       + bx("التقدير", tot !== null ? gradeOf(tot, r.final, r.passAt50) + (r.final < 10 && !r.passAt50 ? ' <small>راسب بسبب النهائي</small>' : '') : '<span class="wait">—</span>')
       + bx("النتيجة", '<span class="pill ' + stt[1] + '">' + (stt[0] === "ناجح" || stt[0] === "راسب" ? stt[0] : stt[0]) + '</span>', stt[1] === "g" ? "g" : stt[1] === "r" ? "r" : "")
-      + '</div>'
-      + ((r.adjW2 || r.adjX2) ? '<div class="bonus"><div><b>نقل التقدير للتالي بأمر أ. فهد</b><small>' + (r.adjW2 ? 'أُضيف ' + r.adjW2 + ' لأعمال السنة. ' : '') + (r.adjX2 ? 'أُضيف ' + r.adjX2 + ' للنهائي.' : '') + '</small></div></div>' : '')
-      + ((r.adjW || r.adjX) ? '<div class="bonus"><div><b>رفع المجموع إلى 60 بأمر أ. فهد</b><small>' + (r.adjW ? 'أُضيف ' + r.adjW + ' لأعمال السنة. ' : '') + (r.adjX ? 'أُضيف ' + r.adjX + ' للنهائي (الدرجة الأصلية ' + r.finalRaw + ').' : '') + '</small></div></div>' : '')
-      + (r.bonus ? '<div class="bonus"><div><b>بونص: ' + r.bonus + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">' + (r.bonusIn === "cancelled" ? 'مُلغى (المجموع معه أقل من 50)' : r.bonusIn === "work" ? 'مُضاف إلى أعمال السنة' : r.bonusIn === "final" ? 'مُضاف إلى النهائي (أعمال السنة كاملة)' : 'غير مشمول في المجموع') + '</small></div></div>' : '')
-      + (r.bonus2 ? '<div class="bonus"><div><b>بونص إضافي: ' + r.bonus2 + '</b>' + (r.bonus2Reason ? '<small>' + esc(r.bonus2Reason) + '</small>' : '') + '<small class="note">مُضاف إلى النهائي بعد نقل التقدير</small></div></div>' : '')
+      + '</div>')
+      + (r.ba ? '' : (r.adjW2 || r.adjX2) ? '<div class="bonus"><div><b>نقل التقدير للتالي بأمر أ. فهد</b><small>' + (r.adjW2 ? 'أُضيف ' + r.adjW2 + ' لأعمال السنة. ' : '') + (r.adjX2 ? 'أُضيف ' + r.adjX2 + ' للنهائي.' : '') + '</small></div></div>' : '')
+      + (r.ba ? '' : (r.adjW || r.adjX) ? '<div class="bonus"><div><b>رفع المجموع إلى 60 بأمر أ. فهد</b><small>' + (r.adjW ? 'أُضيف ' + r.adjW + ' لأعمال السنة. ' : '') + (r.adjX ? 'أُضيف ' + r.adjX + ' للنهائي (الدرجة الأصلية ' + r.finalRaw + ').' : '') + '</small></div></div>' : '')
+      + (r.ba ? '' : r.bonus ? '<div class="bonus"><div><b>بونص: ' + r.bonus + '</b>' + (r.bonusReason ? '<small>' + esc(r.bonusReason) + '</small>' : '') + '<small class="note">' + (r.bonusIn === "cancelled" ? 'مُلغى (المجموع معه أقل من 50)' : r.bonusIn === "work" ? 'مُضاف إلى أعمال السنة' : r.bonusIn === "final" ? 'مُضاف إلى النهائي (أعمال السنة كاملة)' : 'غير مشمول في المجموع') + '</small></div></div>' : '')
+      + (r.ba ? '' : r.bonus2 ? '<div class="bonus"><div><b>بونص إضافي: ' + r.bonus2 + '</b>' + (r.bonus2Reason ? '<small>' + esc(r.bonus2Reason) + '</small>' : '') + '<small class="note">مُضاف إلى النهائي بعد نقل التقدير</small></div></div>' : '')
       + '</section><p class="again"><button type="button" id="iback">→ عودة</button></p>';
     $("iback").addEventListener("click", () => history.back());
     window.scrollTo(0, 0);

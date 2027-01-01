@@ -154,9 +154,17 @@ def read_section(cfg):
         rec["showResults"] = show_res
         rec["passAt50"] = bool(cfg.get("pass_at_50"))
         if show_res and fin is not None:
-            rec["final"] = fmt(fin)
-            rec["bonusFinal"] = fmt(bonus_final)
+            # 2027-01-01 (Fahad): student record carries NO trace of bonus/raises; the +2 that went to the final is merged into the shown final
+            rec["final"] = fmt(fin + (bonus_final or 0))
+            rec["bonusFinal"] = None
+        if cfg.get("bonus_included"):
+            rec["bonus"] = None; rec["bonusReason"] = ""; rec["bonusIn"] = None
+        ba = None
+        if cfg.get("bonus_included"):
+            ba = build_ba(base_total, total, fin0, fin, bonus, bonus_in, bonus_final, reason,
+                          adjW - adjW2, adjW2, adjX - adjX2, adjX2, extra, extra_reason)
         INSTRUCTOR.append({
+            "ba": ba,
             "id": sid, "name": rec["name"], "section": cfg["section"], "course": cfg["course"],
             "status": status, "barred": False,
             "m1": rec["m1"], "m2": rec["m2"], "approved": rec["approved"],
@@ -167,6 +175,42 @@ def read_section(cfg):
         })
         out[sid] = rec
     return out
+
+
+def build_ba(wb, wa, fb, fin_after, bonus, bonus_in, bonus_final, reason, raiseW, stepW, raiseX, stepX, extra, extra_reason):
+    """Instructor-only: coursework and final BEFORE / each increase / AFTER (Fahad 2027-01-01)."""
+    r2 = lambda x: round(x + 1e-9, 2)
+    steps = []
+    c = wb
+    cancelled = bonus_in == "cancelled"
+    if bonus:
+        if cancelled:
+            steps.append({"l": "البونص", "w": 0, "f": 0, "n": "مُلغى: المجموع معه أقل من 50", "nom": fmt(bonus)})
+        elif bonus_in == "work":
+            add = r2(min(60, c + bonus) - c); c += add
+            n = "مُضاف لأعمال السنة"
+            if add < bonus: n += " (الزائد عن 60 حُذف)"
+            steps.append({"l": "بونص أعمال السنة", "w": fmt(add), "f": 0, "n": n})
+        elif bonus_in == "final":
+            steps.append({"l": "بونص أعمال السنة", "w": 0, "f": fmt(bonus_final), "n": "أعمال السنة كاملة 60 فأُضيف للنهائي"})
+    for lab, aw, ax in (("رفع المجموع إلى 60", raiseW, raiseX), ("نقل التقدير للتالي", stepW, stepX)):
+        if cancelled or not (aw or ax): continue
+        add = r2(min(60, c + (aw or 0)) - c); c += add
+        n = "أعمال السنة أولًا ثم النهائي"
+        if add < (aw or 0): n += " (الزائد عن 60 حُذف)"
+        steps.append({"l": lab, "w": fmt(add), "f": fmt(ax or 0), "n": n})
+    if extra and fb is not None:
+        steps.append({"l": "بونص إضافي", "w": 0, "f": fmt(extra), "n": extra_reason or "بأمر أ. فهد"})
+    fa = None
+    if fb is not None and fin_after is not None:
+        fa_raw = r2(fin_after + (bonus_final or 0))
+        fa = min(40, fa_raw)
+        calc = r2(fb + sum(st["f"] for st in steps))
+        assert abs(calc - fa_raw) < 0.01, (fb, calc, fa_raw, steps)
+        if fa < fa_raw:
+            steps.append({"l": "الزائد عن 40 يُحذف", "w": 0, "f": fmt(r2(fa - fa_raw)), "n": ""})
+    assert abs(r2(c) - r2(wa)) < 0.01, (wb, c, wa, steps)
+    return {"wb": fmt(wb), "wa": fmt(wa), "fb": fmt(fb), "fa": fmt(fa), "steps": steps}
 
 
 def derive(sid):
