@@ -178,6 +178,8 @@ tr.dt.hidden{display:none}
   .nv:hover { background:#eaf5f3; color:var(--teal-dark); } .nv.on:hover { background:var(--teal-dark); color:#fff; } .mb:hover { background:#eaf5f3; color:var(--teal-dark); } .mb.on:hover { background:var(--teal); color:#fff; }
   .tile:hover { filter:brightness(.97); color:inherit; } .tile.g:hover { color:#1b5e20; } .tile.r:hover { color:var(--red); } .tile.y:hover { color:#7a4f00; } .tile:not(.g):not(.r):not(.y):hover { color:var(--teal-dark); } .drow:hover { color:inherit; }
   @media (max-width:600px) { .inav { position:static; } .nv { font-size:.88rem; padding:5px 10px; } }
+  .sbox small { white-space:normal; line-height:1.5; }
+  @media (max-width:600px) { table.cmp th { font-size:.78rem; white-space:nowrap; } .pb { display:none; } table.cmp td:first-child { min-width:105px; } .tile.avg b { font-size:1.6rem; } }
 </style>
 </head>
 <body>
@@ -421,20 +423,22 @@ function ev(r, mode) {
   if (t !== null) L = (!p && fin < 10) ? "F" : GR.find(x => t >= x[0])[1];
   return { r, st, t, fin, work, L };
 }
+function median(a) { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
 function stats(rows) {
-  const s = { n: 0, barred: 0, nof: 0, pass: 0, fail: 0, inc: 0, nh: 0, sum: 0, cnt: 0, dist: {}, wsum: 0, wcnt: 0 };
+  const s = { n: 0, barred: 0, nof: 0, pass: 0, fail: 0, inc: 0, nh: 0, sum: 0, cnt: 0, dist: {}, wsum: 0, wcnt: 0, ts: [] };
   LETTERS.forEach(l => s.dist[l] = 0);
   rows.forEach(r => {
     const e = ev(r);
     if (e.st === "barred") { s.barred++; return; }
     if (e.st === "nh") { s.nh++; if (!isN(r.work)) { s.wsum += r.work; s.wcnt++; } return; }
     s[e.st]++;
-    if (e.t !== null) { s.sum += e.t; s.cnt++; s.dist[e.L]++; }
+    if (e.t !== null) { s.sum += e.t; s.cnt++; s.dist[e.L]++; s.ts.push(e.t); }
   });
   s.n = s.barred + s.nof + s.pass + s.fail + s.inc;
   s.tested = s.pass + s.fail;
   s.pct = s.tested ? Math.round(100 * s.pass / s.tested) : null;
   s.avg = s.cnt ? Math.round(10 * s.sum / s.cnt) / 10 : null;
+  s.med = s.ts.length ? median(s.ts) : null;
   s.wavg = s.wcnt ? Math.round(10 * s.wsum / s.wcnt) / 10 : null;
   return s;
 }
@@ -444,7 +448,8 @@ function tilesHtml(s, c) {
   const t = (k, label, val, cls) => '<button type="button" class="tile ' + (cls || "") + '" data-c="' + esc(c || "") + '" data-k="' + k + '"><span>' + label + '</span><b>' + val + '</b></button>';
   return '<div class="tiles">' + t("all", "المتدربون", s.n, "") + t("pass", "الناجحون", s.pass + (s.pct !== null ? ' <small>' + s.pct + '٪</small>' : ""), "g")
     + t("fail", "الراسبون", s.fail, "r") + t("nof", "لم يختبروا", s.nof, "y") + t("barred", "المحرومون", s.barred, "")
-    + '<div class="tile avg"><span>متوسط المجموع</span><b>' + (s.avg === null ? "—" : s.avg) + '<small>/100</small></b></div></div>';
+    + '<div class="tile avg"><span>المتوسط · الوسيط</span><b>' + (s.avg === null ? "—" : s.avg) + ' <small>·</small> ' + (s.med === null ? "—" : s.med) + '<small>/100</small></b></div></div>'
+    + '<div class="lnote mednote">المتوسط = مجموع الدرجات ÷ العدد. الوسيط = الدرجة التي يقف نصف المتدربين فوقها ونصفهم تحتها.</div>';
 }
 function distHtml(s, c) {
   const mx = Math.max(1, ...LETTERS.map(l => s.dist[l]));
@@ -453,13 +458,13 @@ function distHtml(s, c) {
 }
 function cmpHtml(rows, by) { // مقارنة: by = "course" أو "section"
   const keys = by === "course" ? courseList(rows) : [...new Set(rows.map(r => r.section))];
-  let h = '<h3 class="sh">' + (by === "course" ? "مقارنة المقررات" : "مقارنة الشعب") + '</h3><table class="cmp"><tr><th></th><th>المختبرون</th><th>نسبة النجاح</th><th>المتوسط</th></tr>';
+  let h = '<h3 class="sh">' + (by === "course" ? "مقارنة المقررات" : "مقارنة الشعب") + '</h3><table class="cmp"><tr><th></th><th>المختبرون</th><th>نسبة النجاح</th><th>المتوسط</th><th>الوسيط</th></tr>';
   keys.forEach(k => {
     const rs = rows.filter(r => (by === "course" ? r.course : r.section) === k), s = stats(rs);
     const attr = by === "course" ? 'data-course="' + esc(k) + '"' : 'data-sec="' + esc(k) + '"';
     h += '<tr class="cr" ' + attr + '><td><b>' + esc(by === "course" ? k : "الشعبة " + k) + '</b><small>' + rs.length + ' متدرب</small></td>';
-    if (!s.tested) h += '<td colspan="3" class="wait">النهائي لم يُجرَ بعد' + (s.wavg !== null ? ' · متوسط أعمال السنة ' + s.wavg + '/60' : '') + '</td></tr>';
-    else h += '<td class="n">' + s.tested + '</td><td><span class="pb"><i style="width:' + s.pct + '%"></i></span> <b>' + s.pct + '٪</b></td><td class="n"><b>' + s.avg + '</b></td></tr>';
+    if (!s.tested) h += '<td colspan="4" class="wait">النهائي لم يُجرَ بعد' + (s.wavg !== null ? ' · متوسط أعمال السنة ' + s.wavg + '/60' : '') + '</td></tr>';
+    else h += '<td class="n">' + s.tested + '</td><td><span class="pb"><i style="width:' + s.pct + '%"></i></span> <b>' + s.pct + '٪</b></td><td class="n"><b>' + s.avg + '</b></td><td class="n"><b>' + s.med + '</b></td></tr>';
   });
   return h + '</table>';
 }
@@ -538,7 +543,7 @@ function openCourse(rows, c, st) {
   if (s.tested || s.nof || s.pass) h += tilesHtml(s, c) + distHtml(s, c); else h += '<div class="lnote">النهائي لم يُجرَ بعد لهذا المقرر؛ المعروض أعمال السنة فقط' + (s.wavg !== null ? ' (المتوسط ' + s.wavg + '/60)' : '') + '.</div>';
   h += '<details class="more"><summary>أثر الزيادات وأين خسر المتدربون درجاتهم</summary>' + impactHtml(rs) + lossHtml(rs) + '</details>';
   h += '<h3 class="sh">الشعب</h3><div class="sgrid">' + secs.map(id => { const l = rs.filter(r => r.section === id), ss = stats(l);
-      return '<button type="button" class="sbox" data-s="' + esc(id) + '"><b>' + esc(id) + '</b><span>' + l.length + ' متدرب</span><small>' + (ss.tested ? 'نجاح ' + ss.pct + '٪ · متوسط ' + ss.avg : 'لم يُختبر') + '</small></button>'; }).join("") + '</div>'
+      return '<button type="button" class="sbox" data-s="' + esc(id) + '"><b>' + esc(id) + '</b><span>' + l.length + ' متدرب</span><small>' + (ss.tested ? 'نجاح ' + ss.pct + '٪ · متوسط ' + ss.avg + ' · وسيط ' + ss.med : 'لم يُختبر') + '</small></button>'; }).join("") + '</div>'
     + (secs.length > 1 && s.tested ? cmpHtml(rs, "section") : "")
     + '<h3 class="sh">كل متدربي المقرر</h3>' + clsBlock(rs, true) + '</section><p class="again"><button type="button" id="cb">→ عودة</button></p>';
   $("result").innerHTML = h;
@@ -602,13 +607,13 @@ function lossHtml(rows) {
 }
 function impactHtml(rows) {
   const L = i => LETTERS.indexOf(i);
-  let n = 0, pb = 0, pa = 0, flip = 0, moved = 0, sb = 0, sa = 0;
+  let n = 0, pb = 0, pa = 0, flip = 0, moved = 0, sb = 0, sa = 0; const tb = [], ta = [];
   rows.forEach(r => { const a = ev(r, "after"), b = ev(r, "before"); if (a.t === null || b.t === null || (a.st !== "pass" && a.st !== "fail")) return;
-    n++; sb += b.t; sa += a.t; if (b.st === "pass") pb++; if (a.st === "pass") pa++; if (a.st === "pass" && b.st !== "pass") flip++; if (L(a.L) < L(b.L)) moved++; });
+    n++; sb += b.t; sa += a.t; tb.push(b.t); ta.push(a.t); if (b.st === "pass") pb++; if (a.st === "pass") pa++; if (a.st === "pass" && b.st !== "pass") flip++; if (L(a.L) < L(b.L)) moved++; });
   if (!n) return "";
   const pc = x => Math.round(100 * x / n);
   return '<h3 class="sh">أثر الزيادات</h3><div class="imp"><div><span>نجحوا بسبب الزيادات</span><b>' + flip + '</b></div><div><span>انتقل تقديرهم للأعلى</span><b>' + moved + '</b></div>'
-    + '<div><span>نسبة النجاح قبل ← بعد</span><b>' + pc(pb) + '٪ ← ' + pc(pa) + '٪</b></div><div><span>المتوسط قبل ← بعد</span><b>' + (Math.round(10 * sb / n) / 10) + ' ← ' + (Math.round(10 * sa / n) / 10) + '</b></div></div>'
+    + '<div><span>نسبة النجاح قبل ← بعد</span><b>' + pc(pb) + '٪ ← ' + pc(pa) + '٪</b></div><div><span>المتوسط قبل ← بعد</span><b>' + (Math.round(10 * sb / n) / 10) + ' ← ' + (Math.round(10 * sa / n) / 10) + '</b></div><div><span>الوسيط قبل ← بعد</span><b>' + median(tb) + ' ← ' + median(ta) + '</b></div></div>'
     + '<div class="lnote">«قبل» بالقاعدة الأصلية: مجموع 60 ونهائي 10. العدد المقارَن: ' + n + ' متدربًا لهم نهائي.</div>';
 }
 function downloadCsv(name, head, data) {
@@ -671,7 +676,7 @@ function showInstructor(rows, noPush) {
     + distHtml(s, "") + cmpHtml(rows, "course")
     + '<details class="more"><summary>أثر الزيادات وأين خسر المتدربون درجاتهم</summary>' + impactHtml(rows) + lossHtml(rows) + '</details>'
     + '<h3 class="sh">المقررات</h3><div class="sgrid">' + cs.map(c => { const l = rows.filter(r => r.course === c), ss = stats(l);
-      return '<button type="button" class="sbox" data-course="' + esc(c) + '"><b>' + esc(c) + '</b><span>' + l.length + ' متدرب · ' + new Set(l.map(r => r.section)).size + ' شعب</span><small>' + (ss.tested ? 'نجاح ' + ss.pct + '٪ · متوسط ' + ss.avg : 'لم يُختبر بعد') + '</small></button>'; }).join("")
+      return '<button type="button" class="sbox" data-course="' + esc(c) + '"><b>' + esc(c) + '</b><span>' + l.length + ' متدرب · ' + new Set(l.map(r => r.section)).size + ' شعب</span><small>' + (ss.tested ? 'نجاح ' + ss.pct + '٪ · متوسط ' + ss.avg + ' · وسيط ' + ss.med : 'لم يُختبر بعد') + '</small></button>'; }).join("")
     + '</div></section><p class="again"><button type="button" id="iout">→ عودة</button></p>';
   $("result").innerHTML = h;
   addNav("home", "", true);
